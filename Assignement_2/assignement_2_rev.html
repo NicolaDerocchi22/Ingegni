@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manifesto di pre-progetto · ingegni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* =====================================================================
+   1. COLORI  (regole-design-assignment.md, §2)
+   - Il blu è l'unico accento: azione principale, selezione, "punto"
+     (qui segna la casella in cui ti trovi), focus, link.
+   - Verde, corallo, rosa antico e sabbia colorano solo il manifesto
+     compilato nel riepilogo: un colore per ciascuna delle quattro aree
+     (vedi sezione 7). Fuori da lì il verde segna una casella compilata
+     e il corallo un avviso, come pallini di stato.
+   ===================================================================== */
+:root{
+  --blu:#286182; --blu-hover:#1F4F6B; --su-blu:#FFFFFF; --blu-alone:rgba(40,97,130,.16);
+  --verde:#67947D; --corallo:#EEA089; --rosa:#BB8F86; --sabbia:#E6DBC9;
+  --verde-testo:#456B57; --corallo-testo:#A9573E; --rosa-testo:#85594F;
+
+  --carta:#F7F4EE;            /* sfondo della pagina */
+  --superficie:#FFFFFF;       /* schede */
+  --rialzo:#F2EDE5;           /* elementi selezionati, riquadri interni */
+  --titoli:#003E58;
+  --testo:#1F2A30; --testo-2:#58616A; --muto:#6E757B;
+  --linea:rgba(31,42,48,.10); --linea-forte:rgba(31,42,48,.20);
+  --ombra:0 1px 2px rgba(31,42,48,.04);
+
+  --peso-tinta:20%;           /* intensità del colore delle aree nel manifesto */
+  --curva:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --blu:#8FB9D4; --blu-hover:#A9CAE0; --su-blu:#161513; --blu-alone:rgba(143,185,212,.22);
+    --verde-testo:#9ACBB0; --corallo-testo:#F2B39F; --rosa-testo:#D7B3AB;
+    --carta:#161513; --superficie:#1C1A18; --rialzo:#262421;
+    --titoli:#EFE9DE;
+    --testo:#EFE9DE; --testo-2:#AAA398; --muto:#8F887E;
+    --linea:rgba(239,233,222,.09); --linea-forte:rgba(239,233,222,.18);
+    --ombra:none;
+    --peso-tinta:16%;
+  }
+  .logo{filter:brightness(0) invert(1)}
+}
+
+/* =====================================================================
+   2. BASE E TIPOGRAFIA
+   ===================================================================== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--carta);color:var(--testo);font:400 17px/1.6 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;color:var(--titoli);margin:0;font-weight:500}
+h1{font-size:40px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.3}
+h2:focus{outline:none}
+p{margin:0 0 16px}
+strong{font-weight:600}
+em{font-style:normal;font-weight:500;color:var(--testo)}
+button,input,textarea,select{font:inherit}
+.cifre{font-variant-numeric:tabular-nums}
+.nascosto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Stessa larghezza di tutti gli assignment: ospita la mappa accanto alla scheda del passo */
+.contenitore{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* =====================================================================
+   3. INTESTAZIONE E PIÈ DI PAGINA
+   ===================================================================== */
+.testata{background:var(--superficie);border-bottom:1px solid var(--linea)}
+.testata .contenitore{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.logo{display:block;height:24px;width:auto}
+.modulo{font-size:14px;color:var(--muto)}
+.piede{border-top:1px solid var(--linea);padding:24px 0 40px;font-size:14px;color:var(--muto)}
+.piede .contenitore{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.piede .logo{height:16px}
+
+/* =====================================================================
+   4. INTRODUZIONE E BARRA DEI FILE
+   ===================================================================== */
+.intro{padding:56px 0 8px}
+.sopratitolo{display:block;font-size:15px;font-weight:500;color:var(--verde-testo);margin-bottom:12px}
+.intro h1{margin-bottom:20px}
+.intro p{font-size:18px;color:var(--testo-2);max-width:640px}
+.barra-file{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:24px 0 32px;padding:12px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.stato-salvataggio{font-size:15px;color:var(--muto);margin-right:auto}
+.messaggio{font-size:16px;color:var(--corallo-testo);margin:0 0 24px}
+.messaggio:empty{display:none}
+
+/* =====================================================================
+   5. IMPAGINAZIONE, SCHEDE E CAMPI
+   ===================================================================== */
+main.contenitore{padding-bottom:64px} /* "main." serve a vincere su .contenitore, che azzera il padding */
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:32px;align-items:start}
+.layout.riepilogo{grid-template-columns:minmax(0,1fr)}
+.layout.riepilogo .mappa{display:none}
+.scheda{background:var(--superficie);border:1px solid var(--linea);border-radius:16px;box-shadow:var(--ombra);padding:32px}
+.scheda-testa{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:baseline;margin-bottom:24px}
+.scheda-testa.senza-numero{grid-template-columns:minmax(0,1fr)}
+.numero{font:500 20px/1.3 Montserrat,sans-serif;color:var(--muto);font-variant-numeric:tabular-nums}
+.istruzioni ul{margin:0;padding-left:20px}
+.istruzioni li + li{margin-top:8px}
+.istruzioni p{margin:0}
+.consigli{margin-top:24px;background:var(--rialzo);border-radius:12px;padding:16px 20px}
+.consigli summary{cursor:pointer;font:500 15px/1.4 Montserrat,sans-serif;color:var(--titoli)}
+.consigli summary:focus-visible{outline:2px solid var(--blu);outline-offset:4px;border-radius:4px}
+.consigli ul{margin:12px 0 0;padding-left:20px;font-size:16px;color:var(--testo-2)}
+.consigli li + li{margin-top:8px}
+.campi-passo{margin-top:8px}
+.campo,.elenco,.blocco{margin-top:24px}
+.campo label,.campo-titolo{display:block;font-weight:500;line-height:1.45;margin-bottom:8px}
+.facoltativo{font-weight:400;color:var(--muto);font-size:15px}
+.nota{font-size:15px;color:var(--muto);margin:8px 0 0}
+input[type=text],input[type=date],textarea,select{width:100%;font-size:16px;line-height:1.5;color:var(--testo);background:var(--superficie);border:1px solid var(--linea-forte);border-radius:8px;padding:10px 12px;transition:border-color 150ms var(--curva),box-shadow 150ms var(--curva)}
+select{height:44px;padding:0 12px}
+textarea{min-height:80px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muto)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blu);box-shadow:0 0 0 3px var(--blu-alone)}
+input[type=date]{max-width:220px}
+.griglia-2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.blocco{border:1px solid var(--linea);border-radius:12px;padding:20px}
+.blocco .campo:first-child{margin-top:0}
+.avviso{display:flex;gap:8px;align-items:baseline;font-size:15px;color:var(--corallo-testo);margin:8px 0 0}
+.avviso::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--corallo);transform:translateY(-1px)}
+.avviso:empty{display:none}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:32px;padding-top:24px;border-top:1px solid var(--linea)}
+.conta{font-size:14px;color:var(--muto)}
+
+/* =====================================================================
+   6. CONTROLLI DI QUESTO ASSIGNMENT: elenchi e mappa dei passi
+   ===================================================================== */
+.lista{display:grid;gap:8px}
+.voce{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:start}
+.voce .campi{display:grid;gap:8px}
+.voce.coppia .campi{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.voce.categoria .campi{grid-template-columns:168px minmax(0,1fr)}
+.voce textarea{min-height:44px}
+.togli{width:44px;height:44px;border-radius:8px;border:1px solid var(--linea-forte);background:var(--superficie);color:var(--muto);font-size:20px;line-height:1;cursor:pointer;transition:color 150ms var(--curva),border-color 150ms var(--curva)}
+.togli:hover{color:var(--corallo-testo);border-color:var(--corallo)}
+.togli:focus-visible,.aggiungi:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.aggiungi{margin-top:8px;height:40px;padding:0;background:none;border:0;color:var(--blu);font-size:16px;font-weight:500;cursor:pointer;text-underline-offset:3px}
+.aggiungi:hover{text-decoration:underline}
+
+/* La mappa: lo schema del manifesto in piccolo, neutro */
+.mappa{position:sticky;top:24px;background:var(--superficie);border:1px solid var(--linea);border-radius:16px;box-shadow:var(--ombra);padding:20px}
+.mappa summary{cursor:pointer;font:500 15px/1.4 Montserrat,sans-serif;color:var(--titoli);margin-bottom:16px}
+.mappa summary:focus-visible{outline:2px solid var(--blu);outline-offset:4px;border-radius:4px}
+.mini{display:grid;gap:8px}
+.mini-alto{display:grid;grid-template-columns:1.5fr .55fr .55fr 1.5fr;gap:8px}
+.mini-basso{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.casella{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;min-height:56px;padding:8px 20px 8px 8px;border:1px solid var(--linea-forte);border-radius:8px;background:var(--superficie);color:var(--testo-2);font-size:13px;line-height:1.3;font-weight:500;cursor:pointer;transition:background-color 150ms var(--curva),border-color 150ms var(--curva),color 150ms var(--curva)}
+.casella > span{min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.casella .n{color:var(--muto);font-variant-numeric:tabular-nums}
+.casella:hover{border-color:var(--blu)}
+.casella:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.mini-alto .casella{min-height:96px}
+.casella.lettera{align-items:center;padding:8px 4px;text-align:center}
+.casella.ovale{min-height:44px;border-radius:50%;align-items:center;justify-content:center;padding:8px 24px;text-align:center}
+.casella.fatta::after{content:"";position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--verde)}
+.casella.lettera.fatta::after{top:auto;bottom:8px;right:50%;margin-right:-4px}
+.casella.ovale.fatta::after{top:50%;margin-top:-4px;right:16px}
+.casella.attiva{border-color:var(--blu);background:var(--rialzo);color:var(--testo)}
+.avanzamento{font-size:14px;color:var(--muto);margin:16px 0 8px}
+.legenda-mappa{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muto)}
+.legenda-mappa span{display:inline-flex;align-items:center;gap:8px}
+.pallino-verde{width:8px;height:8px;border-radius:50%;background:var(--verde)}
+
+/* Firma: il punto. Qui segna dove ti trovi nel manifesto */
+.punto{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--blu);box-shadow:0 0 0 2px var(--superficie),0 0 0 3px var(--blu-alone)}
+.casella.attiva::after{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--blu);box-shadow:0 0 0 2px var(--superficie),0 0 0 3px var(--blu-alone)}
+.casella.lettera.attiva::after{top:auto;bottom:7px;right:50%;margin-right:-5px}
+.casella.ovale.attiva::after{top:50%;margin-top:-5px;right:15px}
+
+/* =====================================================================
+   7. IL MANIFESTO COMPILATO — il momento di colore della pagina
+   Ogni casella prende il colore della sua area:
+     verde = dove vuoi arrivare (Vision)
+     corallo = che cosa farai (Azioni)
+     rosa antico = perché lo fai (Bisogni e desideri, Generatività)
+     sabbia = su che cosa puoi contare (Risorse, Intervenienti, Sponsor, Bypassing)
+   ===================================================================== */
+.a-arrivo{--colore-area:var(--verde)}
+.a-azione{--colore-area:var(--corallo)}
+.a-senso{--colore-area:var(--rosa)}
+.a-appoggi{--colore-area:var(--sabbia)}
+.campione{flex:none;display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--colore-area)}
+.legenda-aree{display:flex;flex-wrap:wrap;gap:8px 24px;margin:24px 0 16px;font-size:15px;color:var(--testo-2)}
+.legenda-aree span{display:inline-flex;align-items:center;gap:8px}
+.manifesto{display:grid;gap:8px}
+.m-alto{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.6fr;gap:8px}
+.m-basso{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m-casella{display:flex;flex-direction:column;min-height:144px;padding:16px;border:1px solid var(--linea);border-radius:12px;background:color-mix(in srgb,var(--colore-area) var(--peso-tinta),var(--superficie));cursor:pointer;transition:border-color 150ms var(--curva)}
+.m-casella:hover{border-color:var(--blu)}
+.m-testa{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.m-titolo{font:500 14px/1.35 Montserrat,sans-serif;color:var(--titoli)}
+.m-num{margin-left:auto;font-size:13px;color:var(--muto)}
+.m-ovale{justify-self:center;width:min(100%,560px);min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 56px;border:1px solid var(--linea-forte);border-radius:50%;background:var(--superficie);cursor:pointer;transition:border-color 150ms var(--curva)}
+.m-ovale:hover{border-color:var(--blu)}
+.m-ovale .m-etichetta{font-size:13px;color:var(--muto)}
+.m-ovale .salto{font-size:17px;line-height:1.45;font-weight:500;margin-top:4px}
+.m-ovale .titolo-manifesto{font-size:15px;color:var(--testo-2);margin-top:4px}
+.prossime{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;padding-top:12px;border-top:1px solid var(--linea)}
+.prossime .m-titolo{font-size:13px}
+.cnt{font-size:15px;line-height:1.45;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.cnt p{margin:0 0 4px}
+.cnt ul{margin:0 0 4px;padding-left:16px}
+.cnt li + li{margin-top:4px}
+.cnt .h{font-size:13px;font-weight:600;color:var(--titoli);margin:8px 0 4px}
+.cnt .m{font-size:14px;color:var(--muto)}
+.cnt .vuoto{font-size:14px;color:var(--muto)}
+.modifica{align-self:flex-start;margin-top:8px;padding:0;background:none;border:0;color:var(--blu);font-size:14px;cursor:pointer;text-underline-offset:3px}
+.modifica:hover{text-decoration:underline}
+.modifica:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.m-ovale .modifica{align-self:center}
+
+/* =====================================================================
+   8. CONSEGNA (riepilogo) E BOTTONI
+   ===================================================================== */
+.verifica{margin:0;padding:16px 20px;border-radius:12px;background:var(--rialzo)}
+.verifica strong{display:flex;align-items:center;gap:8px;font-weight:600}
+.verifica strong::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--corallo)}
+.verifica.completa strong::before{background:var(--verde)}
+.verifica p{margin:4px 0 0;font-size:15px;color:var(--testo-2)}
+.verifica ul{margin:8px 0 0;padding:0 0 0 16px;list-style:none}
+.verifica li + li{margin-top:4px}
+.verifica button{background:none;border:0;padding:0;color:var(--blu);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.azioni{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:32px}
+.bottone{height:48px;padding:0 24px;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;border:1px solid var(--blu);background:var(--blu);color:var(--su-blu);transition:background-color 150ms var(--curva),border-color 150ms var(--curva),transform 120ms var(--curva)}
+.bottone:hover{background:var(--blu-hover);border-color:var(--blu-hover)}
+.bottone:active{transform:scale(.98)}
+.bottone.secondario{background:var(--superficie);border-color:var(--linea-forte);color:var(--testo)}
+.bottone.secondario:hover{background:var(--rialzo)}
+.bottone.piccolo{height:40px;padding:0 16px;font-size:15px}
+.bottone:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.privacy{font-size:15px;color:var(--muto);margin:24px 0 0}
+
+/* =====================================================================
+   9. SCHERMI PICCOLI
+   ===================================================================== */
+@media (max-width:1040px){
+  .layout{grid-template-columns:1fr;gap:24px}
+  .mappa{position:static}
+  .mappa[open] summary{margin-bottom:16px}
+  .mappa:not([open]) summary{margin-bottom:0}
+  .mini{max-width:360px}
+}
+@media (max-width:640px){
+  .contenitore{padding:0 16px}
+  .intro{padding-top:40px}
+  h1{font-size:32px}
+  .scheda{padding:24px 20px}
+  .griglia-2,.voce.coppia .campi,.voce.categoria .campi{grid-template-columns:1fr}
+  .m-alto{grid-template-columns:1fr 1fr}
+  .m-alto .m-azioni{grid-column:1 / -1}
+  .m-alto .m-vision{grid-column:1 / -1;order:-1}
+  .m-basso{grid-template-columns:1fr}
+  .m-ovale{width:100%;border-radius:32px;padding:20px 24px}
+  .prossime{grid-template-columns:1fr}
+  .modulo{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="testata">
+  <div class="contenitore">
+    <img class="logo" data-logo alt="ingegni">
+    <span class="modulo">Empowerment · Assignment</span>
+  </div>
+</header>
+
+<main class="contenitore">
+
+  <section class="intro">
+    <span class="sopratitolo">Assignment · Manifesto di pre-progetto</span>
+    <h1>Il manifesto di pre-progetto</h1>
+    <p>Il manifesto mette in ordine, intorno a un tuo <strong>salto di qualità</strong>, quello che hai lavorato nel percorso: dove vuoi arrivare, che cosa farai, perché lo fai e su che cosa puoi contare. Non è un piano di progetto, con Gantt e business plan: è il disegno di un passo avanti, prima di progettarlo.</p>
+    <p>Lo schema ha nove caselle, che compilerai una alla volta. Puoi interrompere quando vuoi e salvare il lavoro in un file, per riprenderlo più tardi; alla fine scaricherai il manifesto compilato in PDF.</p>
+  </section>
+
+  <div class="barra-file" role="group" aria-label="Salvataggio del lavoro">
+    <span class="stato-salvataggio" id="stato-salvataggio" role="status">Il lavoro si salva automaticamente su questo dispositivo</span>
+    <button class="bottone secondario piccolo" type="button" id="bottone-salva">Salva il lavoro (.json)</button>
+    <button class="bottone secondario piccolo" type="button" id="bottone-apri">Riprendi da un file</button>
+    <button class="bottone secondario piccolo" type="button" id="bottone-nuovo">Nuovo manifesto</button>
+    <input type="file" id="file-json" accept=".json,application/json" class="nascosto" tabindex="-1" aria-hidden="true">
+  </div>
+  <p class="messaggio" id="messaggio" role="alert"></p>
+
+  <div class="layout" id="layout">
+    <details class="mappa" id="mappa" open>
+      <summary>Lo schema del manifesto</summary>
+      <nav class="mini" id="mini" aria-label="Caselle del manifesto"></nav>
+      <p class="avanzamento cifre" id="avanzamento"></p>
+      <div class="legenda-mappa" aria-hidden="true">
+        <span><span class="punto"></span>Sei qui</span>
+        <span><span class="pallino-verde"></span>Compilata</span>
+      </div>
+    </details>
+
+    <section class="scheda" id="passo" aria-labelledby="titolo-passo"></section>
+  </div>
+</main>
+
+<footer class="piede">
+  <div class="contenitore">
+    <img class="logo" data-logo alt="ingegni">
+    <span>Training per lo sviluppo manageriale</span>
+  </div>
+</footer>
+
+<!-- Logo ingegni (logo.png ritagliato a 800×217 px), incorporato perché la pagina
+     funzioni anche aperta come file singolo e perché jsPDF possa inserirlo nel PDF. -->
+<script>
+window.LOGO_INGEGNI = { src: "data:image/png;base64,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", larghezza: 800, altezza: 217 };
+</script>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ===================================================================
+     1. CONTENUTI
+     I testi di ogni passo (istruzioni, consigli dal video, etichette,
+     segnaposto) e le regole. Per cambiare l'esercizio si interviene qui.
+     =================================================================== */
+
+  // Nome dell'applicazione nei file .json: non cambiarlo, o i file salvati non si riaprono.
+  const APP = "ingegni-manifesto-pre-progetto", VERSIONE = 1;
+  const CHIAVE_ARCHIVIO = APP + "-v1";
+
+  // Le quattro aree del manifesto. Il colore di ciascuna è nel CSS (.a-*) e in PDF_COLORI.aree.
+  const AREE = {
+    arrivo:  "Dove vuoi arrivare",        // verde
+    azione:  "Che cosa farai",            // corallo
+    senso:   "Perché lo fai",             // rosa antico
+    appoggi: "Su che cosa puoi contare"   // sabbia
+  };
+
+  const CATEGORIE_AZIONI = [
+    { v: "", t: "Senza categoria" },
+    { v: "continuare", t: "Continuare a…" },
+    { v: "smettere", t: "Smettere di…" },
+    { v: "cominciare", t: "Cominciare a…" }
+  ];
+
+  const MESI_MASSIMI_VISION = 36;
+
+  // Un passo per schermata. "num" è il numero della casella nello schema,
+  // "breve" il nome nella mappa, "area" il colore nel manifesto compilato.
+  const PASSI = [
+    { num: "", titolo: "Il salto di qualità", breve: "Salto di qualità",
+      istr: "<p>Scegli uno dei tuoi prossimi salti di qualità che sei disponibile a condividere in questo contesto, e scrivilo in una frase. Tutte le caselle del manifesto si riferiscono a questo salto.</p>",
+      video: [
+        "Il salto di qualità è lo <em>step up</em> che hai deciso di realizzare nelle tue competenze o metacompetenze, perché hai individuato i tuoi desideri, oltre ai tuoi bisogni.",
+        "Il titolo è facoltativo: mettilo se ti aiuta. Può essere ispirazionale, come quello di uno dei manifesti di Maurizio Bernascone: «Non è che ti fermi perché sei vecchio, sei vecchio perché ti fermi»."
+      ],
+      campi: c => {
+        c.append(campo("salto", "Il tuo salto di qualità", { area: true, ph: "In una frase: il passo avanti che vuoi fare" }));
+        c.append(campo("titolo", "Il titolo del manifesto", { facoltativo: true, ph: "Una frase che ti ispiri e ti ricordi perché lo fai" }));
+        c.append(h("div", { class: "griglia-2" },
+          campo("nome", "Il tuo nome", { facoltativo: true, nota: "Compare nel PDF" }),
+          campo("data", "Data di compilazione", { tipo: "date" })));
+      }
+    },
+    { num: "1", titolo: "Vision", breve: "Vision", area: "arrivo",
+      istr: "<ul><li>È il tuo punto d’arrivo: che cosa succede quando sei lì?</li><li>È la “pensabilità”, il disegno mentale, la prefigurazione del tuo salto di qualità: com’è una volta realizzato? Da che cosa rilevi che l’hai fatto?</li><li>Oltre alla data, fissa anche alcuni indicatori di risultato raggiunto.</li></ul>",
+      video: [
+        "Nella vision va quello che succederà <em>the day after</em>, il giorno dopo la data che fissi come limite: non che cosa farai per arrivarci, ma com’è il salto una volta compiuto.",
+        "Per la data, cerca un arco temporale sensato fra il desiderio che il salto sia compiuto ieri e la paura che non lo sia mai: dipende dall’altezza del gradino. Se va oltre i 36 mesi, scegli uno <em>step up</em> intermedio che stia entro i tre anni.",
+        "Gli indicatori non devono essere per forza misurabili, ma almeno oggettivamente rilevabili. «Mi sentirò meglio» non lo è, perché dipende da troppe variabili; «avrò due ore libere in più al giorno» sì.",
+        "Gli indicatori di progresso sono facoltativi: servono soprattutto quando l’arco temporale non è brevissimo.",
+        "Un esempio dal video: «Riuscire a essere altrettanto efficace, in termini di risultati per i miei clienti, quando lavoro in inglese così come quando lavoro in italiano». Non si limita al parlare meglio l’inglese: riguarda l’effetto che il linguaggio ha sui comportamenti degli altri."
+      ],
+      campi: c => {
+        c.append(campo("vision.frase", "La tua vision", { area: true, ph: "Com’è il giorno dopo il traguardo? Che cosa succede, che cosa è cambiato?" }));
+        c.append(campo("vision.data", "Entro quando", { tipo: "date", avviso: "vision" }));
+        c.append(lista("vision.risultato", "Indicatori di risultato raggiunto", { ph: "Da che cosa rileverai che l’hai fatto?", aggiungi: "Aggiungi un indicatore" }));
+        c.append(lista("vision.progresso", "Indicatori di progresso", { facoltativo: true, ph: "Da che cosa rileverai che sei a buon punto?", aggiungi: "Aggiungi un indicatore" }));
+      }
+    },
+    { num: "2", titolo: "Azioni", breve: "Azioni", area: "azione",
+      istr: "<ul><li>Scrivi tutte le azioni che per prime ti vengono in mente tra quelle che saranno da fare: non è un business plan, bensì un elenco non ordinato (né per importanza né dal lato cronologico) di azioni. Se ti è utile, puoi raggrupparle nelle tre categorie di intenzioni: continuare a…, smettere di…, cominciare a….</li><li>Indica, quindi, la <strong>prossima azione operativa</strong>, quella che rompe un’inerzia, e la <strong>prossima azione simbolica</strong>, spesso di bypassing di un “killer”. Per entrambe, fissa la data.</li></ul>",
+      video: [
+        "Butta giù tutti i comportamenti che sai di dover mettere in atto: le <em>milestone</em> e anche i corollari che danno al salto «una pennellata del tuo colore».",
+        "Le categorie servono solo se ti aiutano; altrimenti lasciale perdere. <em>Continuare a</em>: i comportamenti strumentali su cui vuoi garantire tenuta, non tutto ciò che fai già. <em>Smettere di</em>: non vizi, ma comportamenti che in questo periodo non sono funzionali, per risparmiare energie. <em>Cominciare a</em>: comportamenti che finora non ti servivano e ora sono potenti.",
+        "Qui vanno azioni, non intenzioni. «Dedicherò più tempo ai miei collaboratori» è un’intenzione; «il martedì metto in agenda dieci <em>one to one</em> con i miei collaboratori» è un’azione.",
+        "La prossima azione è la prima che farai da oggi, non la prima che hai già fatto: sul tuo salto, probabilmente, lavori già da tempo. L’operativa ti dà la sensazione di aver vinto un’inerzia; la simbolica ti mette a confronto con uno dei tuoi killer interni. Le due date saranno vicine a oggi, non alla data della vision."
+      ],
+      campi: c => {
+        c.append(lista("azioni.elenco", "Le azioni, in ordine sparso", { tipo: "categoria", ph: "Un’azione concreta: che cosa farai, quando, con chi", aggiungi: "Aggiungi un’azione" }));
+        c.append(h("div", { class: "blocco" },
+          campo("azioni.operativa.testo", "Prossima azione operativa", { area: true, ph: "L’azione che rompe un’inerzia" }),
+          campo("azioni.operativa.data", "Data", { tipo: "date", avviso: "operativa" })));
+        c.append(h("div", { class: "blocco" },
+          campo("azioni.simbolica.testo", "Prossima azione simbolica", { area: true, ph: "L’azione che ti mette a confronto con un killer interno" }),
+          campo("azioni.simbolica.data", "Data", { tipo: "date", avviso: "simbolica" })));
+      }
+    },
+    { num: "3", titolo: "Bisogni e desideri", breve: "Bisogni e desideri", area: "senso",
+      istr: "<ul><li>Inserisci nella rispettiva colonna i bisogni e i desideri che questo tuo salto di qualità, in qualche modo e misura, ti aiuta a realizzare.</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "I bisogni sono le necessità che il salto di qualità ti permette di soddisfare, in parte o del tutto: le tue, e magari anche quelle di altri che sono coinvolti, o dell’organizzazione.",
+        "I desideri sono i vantaggi personali che percepisci nel realizzarlo.",
+        "Riprendi quello che hai individuato nel percorso, quando hai lavorato su questi due motori di realizzazione."
+      ],
+      campi: c => {
+        c.append(lista("bisogni", "Bisogni", { ph: "Una necessità che il salto ti permette di soddisfare", aggiungi: "Aggiungi un bisogno" }));
+        c.append(lista("desideri", "Desideri", { ph: "Un vantaggio personale che ti aspetti", aggiungi: "Aggiungi un desiderio" }));
+      }
+    },
+    { num: "4", titolo: "Risorse interne", breve: "Risorse interne", area: "appoggi",
+      istr: "<ul><li>Sono le tue caratteristiche “potenti”, cioè quelle su cui sai di poter contare per questo tuo salto di qualità (le tue “pepite”).</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "Sono le pepite emerse quando hai lavorato sull’imparare dai successi. Non tutte le tue virtù: solo le caratteristiche che si accordano con i comportamenti richiesti da questo salto.",
+        "Accanto a ciascuna indica le situazioni concrete in cui ti sarà utile. Non solo «la mia umiltà», ma in quali passaggi del percorso sarà più probabile che l’umiltà ti serva: è una ricerca del miglior uso di ciò che sai di avere."
+      ],
+      campi: c => {
+        c.append(lista("risorseInterne", "Le tue pepite", { tipo: "coppia", aggiungi: "Aggiungi una caratteristica", campi: [
+          { k: "car", ph: "La caratteristica", et: "Caratteristica" },
+          { k: "quando", ph: "In quali situazioni ti sarà utile", et: "Situazioni", area: true }
+        ]}));
+      }
+    },
+    { num: "5", titolo: "Intervenienti positivi", breve: "Intervenienti positivi", area: "appoggi",
+      istr: "<ul><li>Immagina eventi esterni (non necessariamente probabili, ma non impossibili in assoluto) che, accadendo, faciliterebbero la realizzazione del tuo salto di qualità.</li><li>Tu non puoi fare nulla direttamente per farli capitare, ma prefigurandoli potrai cogliere anticipatamente i deboli segnali del loro potenziale presentarsi, e riuscire, quindi, ad approfittarne.</li></ul>",
+      video: [
+        "Sono il contrario degli intervenienti negativi, gli eventi che arrivano dal di fuori e ci ostacolano: non dipendono dalla tua volontà e non puoi generarli.",
+        "Perché pensarci, se non puoi farli capitare? Perché spesso il treno passa, ma quando ce ne si accorge non si è in stazione. L’attenzione è limitata e selettiva, come un radar: prefigurarli la orienta verso i segnali deboli e ti dà il tempo di approfittarne.",
+        "Succede lo stesso quando hai appena scelto un modello di automobile: il giorno dopo, in tangenziale, lo vedi ovunque. Non sono aumentate le auto: è cambiata la tua attenzione."
+      ],
+      campi: c => {
+        c.append(lista("intervenienti", "Gli eventi che ti darebbero una mano", { area: true, ph: "Un evento esterno che, se accadesse, ti aiuterebbe", aggiungi: "Aggiungi un evento" }));
+      }
+    },
+    { num: "6", titolo: "Risorse esterne", breve: "Risorse esterne", area: "appoggi",
+      istr: "<ul><li>Sono tutti gli strumenti esterni, cose che già hai o che puoi procurarti, che ti possono servire e aiutare nel fare questo tuo salto di qualità (tranne il contributo di altre persone, che metterai nella prossima categoria degli “sponsor”).</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "È tutto ciò che può aiutarti e non è una tua caratteristica personale o professionale.",
+        "Restano fuori due categorie, che hanno una casella propria: gli eventi esterni (gli intervenienti positivi) e l’aiuto delle persone (gli sponsor)."
+      ],
+      campi: c => {
+        c.append(lista("risorseEsterne", "Gli strumenti su cui puoi contare", { area: true, ph: "Uno strumento che hai o che puoi procurarti, e a che cosa ti serve", aggiungi: "Aggiungi una risorsa" }));
+      }
+    },
+    { num: "7", titolo: "Sponsor", breve: "Sponsor", area: "appoggi",
+      istr: "<ul><li>Sono le persone da cui puoi (provare a procurarti e) ricevere aiuto per fare questo tuo salto di qualità.</li><li>Specifica anche il contributo individuale che ciascuno di loro ti potrebbe dare.</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "Gli sponsor non sono quelli che ti pagano: sono tutti coloro che possono aiutarti, a diverso titolo, a fare il salto. Qualsiasi aiuto che venga da una persona va qui.",
+        "Niente categorie generiche («i colleghi», «il capo», «gli amici»): nome e cognome della singola persona e l’aiuto specifico che hai già, che vuoi ottenere o che vuoi provare a procurarti da lei.",
+        "Possono essere anche persone che non fanno parte del tuo <em>fan club</em>, perfino qualcuno a cui non vorresti mai somigliare, ma che ha una caratteristica che potresti sviluppare studiandola, magari intervistandolo."
+      ],
+      campi: c => {
+        c.append(lista("sponsor", "Le persone e il loro contributo", { tipo: "coppia", aggiungi: "Aggiungi uno sponsor", campi: [
+          { k: "nome", ph: "Nome e cognome", et: "Persona" },
+          { k: "aiuto", ph: "Il contributo che può darti", et: "Contributo", area: true }
+        ]}));
+      }
+    },
+    { num: "8", titolo: "Strategie di bypassing dei “killer”", breve: "Bypassing dei killer", area: "appoggi",
+      istr: "<ul><li>Scrivi delle idee più o meno definite riguardo ai modi attraverso i quali potresti bypassare i tuoi “killer” interni, gli specifici sabotatori che ti potrebbero bloccare o comunque ostacolare nel fare questo tuo salto di qualità.</li></ul>",
+      video: [
+        "Qui non va l’elenco dei killer, ma le strategie per non farti bloccare: preventive, o da usare nella fase acuta, quando il killer si manifesta. Il killer serve solo per ricordarti a che cosa si riferisce la strategia.",
+        "Nel percorso hai visto tre categorie di piste di bypassing, ma qui non vanno le categorie: vanno i comportamenti concreti.",
+        "La prossima azione simbolica, spesso, è proprio un bypassing di un killer."
+      ],
+      campi: c => {
+        c.append(lista("bypassing", "I killer e le strategie per bypassarli", { tipo: "coppia", aggiungi: "Aggiungi una strategia", campi: [
+          { k: "killer", ph: "Il killer (facoltativo)", et: "Killer" },
+          { k: "strategie", ph: "Che cosa farai, prima o quando si manifesta", et: "Strategie", area: true }
+        ]}));
+      }
+    },
+    { num: "9", titolo: "Generatività", breve: "Generatività", area: "senso",
+      istr: "<ul><li>È la ragione profonda del perché vale davvero la pena per te fare questo salto di qualità.</li><li>È la “dimensione di senso” a cui è connesso il tuo salto di qualità.</li></ul>",
+      video: [
+        "È un perché che va al di là del perché operativo: quello che ha valore per te. Può essere anche un «per chi» vale la pena farlo.",
+        "Il salto ti chiederà energia: ci saranno momenti di fatica, e magari momenti in cui ti sembrerà che il gioco non valga più la candela. In quei momenti la dimensione di senso può fare la differenza fra mollare e insistere.",
+        "È collegata alla colonna dei desideri."
+      ],
+      campi: c => {
+        c.append(campo("generativita", "Perché per te vale davvero la pena", { area: true, righe: 5, ph: "Il senso del tuo salto di qualità, o le persone per cui vale la pena farlo" }));
+      }
+    },
+    { num: "", titolo: "Il tuo manifesto", riepilogo: true }
+  ];
+  const ULTIMO = PASSI.length - 1;
+
+  // Le sei caselle in basso nello schema: [passo, chiave dei contenuti]
+  const CASELLE_BASSO = [[4, "ri"], [5, "int"], [6, "re"], [7, "sponsor"], [8, "bypass"], [9, "gen"]];
+
+
+  /* ===================================================================
+     2. STATO, SALVATAGGIO E FILE
+     =================================================================== */
+
+  function vuoto() {
+    return {
+      nome: "", data: oggi(), titolo: "", salto: "",
+      vision: { frase: "", data: "", risultato: [""], progresso: [""] },
+      azioni: { elenco: [{ testo: "", cat: "" }], operativa: { testo: "", data: "" }, simbolica: { testo: "", data: "" } },
+      bisogni: [""], desideri: [""],
+      risorseInterne: [{ car: "", quando: "" }],
+      intervenienti: [""],
+      risorseEsterne: [""],
+      sponsor: [{ nome: "", aiuto: "" }],
+      bypassing: [{ killer: "", strategie: "" }],
+      generativita: ""
+    };
+  }
+
+  // Riporta qualunque oggetto (da localStorage o da file) alla forma di vuoto():
+  // tipi sbagliati diventano stringhe vuote, chiavi sconosciute vengono scartate.
+  function normalizza(d) {
+    const v = vuoto();
+    if (!d || typeof d !== "object") return v;
+    const str = x => typeof x === "string" ? x : "";
+    const elencoTesti = x => { const a = Array.isArray(x) ? x.map(str) : []; return a.length ? a : [""]; };
+    const elencoOggetti = (x, chiavi) => {
+      const a = Array.isArray(x) ? x.map(o => Object.fromEntries(chiavi.map(k => [k, str(o && o[k])]))) : [];
+      return a.length ? a : [Object.fromEntries(chiavi.map(k => [k, ""]))];
+    };
+    v.nome = str(d.nome); v.data = str(d.data) || v.data; v.titolo = str(d.titolo); v.salto = str(d.salto);
+    const vi = d.vision || {};
+    v.vision = { frase: str(vi.frase), data: str(vi.data), risultato: elencoTesti(vi.risultato), progresso: elencoTesti(vi.progresso) };
+    const az = d.azioni || {};
+    v.azioni = {
+      elenco: elencoOggetti(az.elenco, ["testo", "cat"]),
+      operativa: { testo: str(az.operativa && az.operativa.testo), data: str(az.operativa && az.operativa.data) },
+      simbolica: { testo: str(az.simbolica && az.simbolica.testo), data: str(az.simbolica && az.simbolica.data) }
+    };
+    v.bisogni = elencoTesti(d.bisogni); v.desideri = elencoTesti(d.desideri);
+    v.risorseInterne = elencoOggetti(d.risorseInterne, ["car", "quando"]);
+    v.intervenienti = elencoTesti(d.intervenienti); v.risorseEsterne = elencoTesti(d.risorseEsterne);
+    v.sponsor = elencoOggetti(d.sponsor, ["nome", "aiuto"]);
+    v.bypassing = elencoOggetti(d.bypassing, ["killer", "strategie"]);
+    v.generativita = str(d.generativita);
+    return v;
+  }
+
+  let stato = { dati: vuoto(), passo: 0 };
+
+  // Lettura e scrittura di campi annidati con percorsi come "vision.data".
+  function leggi(percorso) { return percorso.split(".").reduce((o, k) => o == null ? undefined : o[k], stato.dati); }
+  function scrivi(percorso, valore) {
+    const k = percorso.split(".");
+    const padre = k.slice(0, -1).reduce((o, x) => o[x], stato.dati);
+    padre[k[k.length - 1]] = valore;
+  }
+
+  function carica() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CHIAVE_ARCHIVIO));
+      if (s && s.dati) stato = { dati: normalizza(s.dati), passo: limitaPasso(s.passo) };
+    } catch (e) { /* nessun dato salvato o dati illeggibili: si parte da zero */ }
+  }
+
+  let timerSalvataggio = null;
+  function salva() {
+    try { localStorage.setItem(CHIAVE_ARCHIVIO, JSON.stringify(stato)); } catch (e) { /* memoria non disponibile */ }
+    clearTimeout(timerSalvataggio);
+    timerSalvataggio = setTimeout(() => {
+      const d = new Date(), due = n => String(n).padStart(2, "0");
+      $("stato-salvataggio").textContent = `Salvato su questo dispositivo alle ${due(d.getHours())}:${due(d.getMinutes())}`;
+    }, 400);
+    aggiornaMappa();
+  }
+
+  function salvaJson() {
+    const pacchetto = { app: APP, versione: VERSIONE, salvato: new Date().toISOString(), passo: stato.passo, dati: stato.dati };
+    const nome = nomeFile("json");
+    scaricaFile(new Blob([JSON.stringify(pacchetto, null, 2)], { type: "application/json" }), nome);
+    messaggio("");
+    statoSalvataggio(`File salvato: ${nome}. Per riprendere il lavoro, riaprilo con «Riprendi da un file»`);
+  }
+
+  function apriJson(file) {
+    const lettore = new FileReader();
+    lettore.onload = () => {
+      let o;
+      try { o = JSON.parse(lettore.result); } catch (e) { messaggio("Il file non è leggibile: non sembra un file .json valido"); return; }
+      if (!o || o.app !== APP || !o.dati) { messaggio("Il file non contiene un manifesto di pre-progetto salvato da questa pagina"); return; }
+      if (Number(o.versione) > VERSIONE) { messaggio("Il file è stato salvato da una versione più recente di questa pagina"); return; }
+      if (haContenuti() && !confirm("Il manifesto aperto in questa pagina verrà sostituito da quello del file. Vuoi continuare?")) return;
+      stato = { dati: normalizza(o.dati), passo: limitaPasso(o.passo) };
+      messaggio("");
+      salva();
+      disegnaPasso();
+      statoSalvataggio("Lavoro ripreso dal file " + file.name);
+    };
+    lettore.onerror = () => messaggio("Non sono riuscito a leggere il file");
+    lettore.readAsText(file);
+  }
+
+  // Vero se nella pagina c'è qualcosa oltre alla data di compilazione.
+  function haContenuti() {
+    return JSON.stringify(normalizza(stato.dati)) !== JSON.stringify(normalizza({ ...vuoto(), data: stato.dati.data }));
+  }
+
+  function limitaPasso(p) { return Math.max(0, Math.min(ULTIMO, p | 0)); }
+
+
+  /* ===================================================================
+     3. REGOLE (funzioni pure, usate da pagina e PDF)
+     =================================================================== */
+
+  function pieno(s) { return String(s || "").trim() !== ""; }
+  function voci(arr, campoChiave) { return (arr || []).filter(x => campoChiave ? pieno(x[campoChiave]) : pieno(x)); }
+
+  // Che cosa manca, con il passo a cui si riferisce.
+  function verifica(d) {
+    const m = [];
+    const manca = (passo, testo) => m.push({ passo, testo });
+    if (!pieno(d.salto)) manca(0, "il salto di qualità");
+    if (!pieno(d.vision.frase)) manca(1, "la frase della vision");
+    if (!d.vision.data) manca(1, "la data della vision");
+    if (!voci(d.vision.risultato).length) manca(1, "almeno un indicatore di risultato raggiunto");
+    if (!voci(d.azioni.elenco, "testo").length) manca(2, "almeno un’azione");
+    if (!pieno(d.azioni.operativa.testo) || !d.azioni.operativa.data) manca(2, "la prossima azione operativa, con la data");
+    if (!pieno(d.azioni.simbolica.testo) || !d.azioni.simbolica.data) manca(2, "la prossima azione simbolica, con la data");
+    if (!voci(d.bisogni).length) manca(3, "almeno un bisogno");
+    if (!voci(d.desideri).length) manca(3, "almeno un desiderio");
+    if (!voci(d.risorseInterne, "car").length) manca(4, "almeno una risorsa interna");
+    if (!voci(d.intervenienti).length) manca(5, "almeno un interveniente positivo");
+    if (!voci(d.risorseEsterne).length) manca(6, "almeno una risorsa esterna");
+    if (!voci(d.sponsor, "nome").length) manca(7, "almeno uno sponsor");
+    if (!voci(d.bypassing, "strategie").length) manca(8, "almeno una strategia di bypassing");
+    if (!pieno(d.generativita)) manca(9, "la generatività");
+    return m;
+  }
+  function passoFatto(passo, mancanze) { return !mancanze.some(x => x.passo === passo); }
+
+  // Avvisi (non bloccanti) sulle date: { vision, operativa, simbolica }
+  function avvisiDate(d) {
+    const o = oggi(), esito = { vision: "", operativa: "", simbolica: "" };
+    if (d.vision.data && d.vision.data < o) esito.vision = "La data è già passata";
+    else if (d.vision.data && d.vision.data > piuMesi(o, MESI_MASSIMI_VISION))
+      esito.vision = "La data va oltre i tre anni: individua uno step up intermedio che stia entro i 36 mesi, e scrivi la vision di quello";
+    for (const k of ["operativa", "simbolica"]) {
+      const x = d.azioni[k].data;
+      if (x && x < o) esito[k] = "La data è già passata: la prossima azione è la prima che farai da oggi in avanti";
+      else if (x && d.vision.data && x > d.vision.data) esito[k] = "Questa data viene dopo quella della vision: la prossima azione dovrebbe essere vicina a oggi";
+    }
+    return esito;
+  }
+
+  // Il contenuto di una casella come lista di paragrafi, resa poi in HTML o in PDF.
+  // Paragrafo: { t: testo, b: prefisso in grassetto, h: titoletto, li: voce di elenco, m: nota }
+  function paragrafi(k, d = stato.dati) {
+    const out = [];
+    const elenco = arr => voci(arr).forEach(x => out.push({ t: x.trim(), li: true }));
+    switch (k) {
+      case "salto": if (pieno(d.salto)) out.push({ t: d.salto.trim() }); break;
+      case "vision":
+        if (pieno(d.vision.frase)) out.push({ t: d.vision.frase.trim() });
+        if (d.vision.data) out.push({ t: "Entro il " + dataItaliana(d.vision.data), m: true });
+        if (voci(d.vision.risultato).length) { out.push({ t: "Indicatori di risultato raggiunto", h: true }); elenco(d.vision.risultato); }
+        if (voci(d.vision.progresso).length) { out.push({ t: "Indicatori di progresso", h: true }); elenco(d.vision.progresso); }
+        break;
+      case "azioni": {
+        const az = voci(d.azioni.elenco, "testo");
+        if (!az.some(a => a.cat)) { az.forEach(a => out.push({ t: a.testo.trim(), li: true })); break; }
+        [["continuare", "Continuare a"], ["smettere", "Smettere di"], ["cominciare", "Cominciare a"], ["", "Altre azioni"]].forEach(([cat, nome]) => {
+          const gruppo = az.filter(a => (a.cat || "") === cat);
+          if (!gruppo.length) return;
+          out.push({ t: nome, h: true });
+          gruppo.forEach(a => out.push({ t: a.testo.trim(), li: true }));
+        });
+        break;
+      }
+      case "operativa": case "simbolica": {
+        const p = d.azioni[k];
+        if (pieno(p.testo)) out.push({ t: p.testo.trim() });
+        if (p.data) out.push({ t: dataItaliana(p.data), m: true });
+        break;
+      }
+      case "bisogni": elenco(d.bisogni); break;
+      case "desideri": elenco(d.desideri); break;
+      case "ri": voci(d.risorseInterne, "car").forEach(x => out.push({ b: x.car.trim(), t: x.quando.trim(), li: true })); break;
+      case "int": elenco(d.intervenienti); break;
+      case "re": elenco(d.risorseEsterne); break;
+      case "sponsor": voci(d.sponsor, "nome").forEach(x => out.push({ b: x.nome.trim(), t: x.aiuto.trim(), li: true })); break;
+      case "bypass": voci(d.bypassing, "strategie").forEach(x => out.push({ b: x.killer.trim() || null, t: x.strategie.trim(), li: true })); break;
+      case "gen": if (pieno(d.generativita)) out.push({ t: d.generativita.trim() }); break;
+    }
+    return out;
+  }
+
+
+  /* ===================================================================
+     4. INTERFACCIA
+     =================================================================== */
+
+  const $ = id => document.getElementById(id);
+
+  // Crea un elemento: h("p", { class: "x", text: "ciao" }, figlio1, "testo", figlio2)
+  function h(tag, attributi = {}, ...figli) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attributi)) {
+      if (v == null || v === false) continue;
+      if (k === "text") n.textContent = v;
+      else if (k === "html") n.innerHTML = v;          // solo testi fissi scritti nel codice
+      else if (k === "class") n.className = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const f of figli) if (f != null) n.append(f);
+    return n;
+  }
+
+  function messaggio(t) { $("messaggio").textContent = t || ""; }
+  // Un messaggio esplicito (file salvato, file ripreso…) annulla l'avviso
+  // "Salvato alle…" in attesa, che altrimenti lo coprirebbe dopo 400 ms.
+  function statoSalvataggio(t) { clearTimeout(timerSalvataggio); $("stato-salvataggio").textContent = t; }
+
+  // Un campo singolo collegato a un percorso nei dati.
+  function campo(percorso, etichetta, o = {}) {
+    const id = "f-" + percorso.replace(/\./g, "-");
+    const f = o.area
+      ? h("textarea", { id, rows: String(o.righe || 3), placeholder: o.ph })
+      : h("input", { type: o.tipo || "text", id, placeholder: o.ph, autocomplete: "off" });
+    f.value = leggi(percorso) || "";
+    f.addEventListener("input", () => { scrivi(percorso, f.value); salva(); mostraAvvisi(); });
+    return h("div", { class: "campo" },
+      h("label", { for: id }, etichetta, o.facoltativo ? h("span", { class: "facoltativo", text: " · facoltativo" }) : null),
+      f,
+      o.nota ? h("p", { class: "nota", text: o.nota }) : null,
+      o.avviso ? h("p", { class: "avviso", id: "avviso-" + o.avviso, "aria-live": "polite" }) : null);
+  }
+
+  // Un elenco di voci con "Aggiungi" e "×".
+  // tipo "semplice": un campo per voce (Invio aggiunge una voce sotto)
+  // tipo "categoria": menu della categoria + testo (solo per le azioni)
+  // tipo "coppia": due campi per voce, descritti in o.campi
+  function lista(percorso, etichetta, o = {}) {
+    const tipo = o.tipo || "semplice";
+    const contenitore = h("div", { class: "lista", role: "list" });
+    const nuovaVoce = () => tipo === "semplice" ? "" : tipo === "categoria" ? { testo: "", cat: "" }
+      : Object.fromEntries(o.campi.map(c => [c.k, ""]));
+
+    function disegna(fuoco) {
+      contenitore.replaceChildren();
+      const arr = leggi(percorso);
+      arr.forEach((v, i) => {
+        let primo = null;
+        const input = (valore, ph, area, aggiorna, aria) => {
+          const f = area
+            ? h("textarea", { rows: "2", placeholder: ph, "aria-label": aria })
+            : h("input", { type: "text", placeholder: ph, autocomplete: "off", "aria-label": aria });
+          f.value = valore || "";
+          f.addEventListener("input", () => { aggiorna(f.value); salva(); });
+          if (!area && tipo === "semplice") f.addEventListener("keydown", e => {
+            if (e.key === "Enter") { e.preventDefault(); arr.splice(i + 1, 0, nuovaVoce()); salva(); disegna(i + 1); }
+          });
+          return f;
+        };
+        const campi = h("div", { class: "campi" });
+        if (tipo === "semplice") {
+          primo = input(v, o.ph, o.area, x => { arr[i] = x; }, `${etichetta} ${i + 1}`);
+          campi.append(primo);
+        } else if (tipo === "categoria") {
+          const menu = h("select", { "aria-label": `Categoria dell’azione ${i + 1}` });
+          CATEGORIE_AZIONI.forEach(c => menu.append(h("option", { value: c.v, text: c.t, selected: c.v === v.cat })));
+          menu.addEventListener("change", () => { arr[i].cat = menu.value; salva(); });
+          primo = input(v.testo, o.ph, true, x => { arr[i].testo = x; }, `Azione ${i + 1}`);
+          campi.append(menu, primo);
+        } else {
+          o.campi.forEach((c, j) => {
+            const f = input(v[c.k], c.ph, c.area, x => { arr[i][c.k] = x; }, `${c.et} ${i + 1}`);
+            if (j === 0) primo = f;
+            campi.append(f);
+          });
+        }
+        const togli = h("button", { type: "button", class: "togli", "aria-label": `Togli la voce ${i + 1}`, title: "Togli", text: "×",
+          onclick: () => {
+            if (arr.length > 1) arr.splice(i, 1); else arr[0] = nuovaVoce();
+            salva(); disegna(Math.min(i, arr.length - 1));
+          }});
+        contenitore.append(h("div", { class: "voce " + tipo, role: "listitem" }, campi, togli));
+        if (fuoco === i && primo) setTimeout(() => primo.focus(), 0);
+      });
+    }
+
+    disegna();
+    return h("div", { class: "elenco" },
+      h("div", { class: "campo-titolo" }, etichetta, o.facoltativo ? h("span", { class: "facoltativo", text: " · facoltativo" }) : null),
+      contenitore,
+      h("button", { type: "button", class: "aggiungi", text: "+ " + (o.aggiungi || "Aggiungi"),
+        onclick: () => { const arr = leggi(percorso); arr.push(nuovaVoce()); salva(); disegna(arr.length - 1); } }));
+  }
+
+  function mostraAvvisi() {
+    const a = avvisiDate(stato.dati);
+    for (const k of Object.keys(a)) { const el = $("avviso-" + k); if (el) el.textContent = a[k]; }
+  }
+
+  // ---- Il passo corrente ----
+
+  function va(passo, spostaFuoco = true) {
+    stato.passo = limitaPasso(passo);
+    salva();
+    disegnaPasso();
+    const scheda = $("passo"), top = scheda.getBoundingClientRect().top + window.scrollY - 16;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
+    if (spostaFuoco) $("titolo-passo").focus({ preventScroll: true });
+  }
+
+  function disegnaPasso() {
+    const P = PASSI[stato.passo], scheda = $("passo");
+    $("layout").classList.toggle("riepilogo", !!P.riepilogo);
+    scheda.replaceChildren(h("div", { class: "scheda-testa" + (P.num ? "" : " senza-numero") },
+      P.num ? h("span", { class: "numero", "aria-hidden": "true", text: P.num }) : null,
+      h("h2", { id: "titolo-passo", tabindex: "-1", text: P.titolo })));
+
+    if (P.riepilogo) disegnaRiepilogo(scheda);
+    else {
+      scheda.append(h("div", { class: "istruzioni", html: P.istr }));
+      if (P.video) scheda.append(h("details", { class: "consigli", open: true },
+        h("summary", { text: "Dal video: i consigli per compilare" }),
+        h("ul", {}, ...P.video.map(v => h("li", { html: v })))));
+      const campi = h("div", { class: "campi-passo" });
+      P.campi(campi);
+      scheda.append(campi);
+      mostraAvvisi();
+    }
+
+    const nav = h("div", { class: "nav" },
+      stato.passo > 0 ? h("button", { type: "button", class: "bottone secondario", text: "← Indietro", onclick: () => va(stato.passo - 1) }) : h("span"),
+      h("span", { class: "conta cifre", text: `Passo ${stato.passo + 1} di ${PASSI.length}` }),
+      stato.passo < ULTIMO
+        ? h("button", { type: "button", class: "bottone", text: stato.passo === ULTIMO - 1 ? "Vedi il manifesto →" : "Avanti →", onclick: () => va(stato.passo + 1) })
+        : h("span"));
+    scheda.append(nav);
+    aggiornaMappa();
+  }
+
+  // ---- La mappa (schema in piccolo, neutro) ----
+
+  function costruisciMappa() {
+    const casella = (passo, figli, classe = "") => h("button", { type: "button", class: "casella " + classe, "data-passo": passo, onclick: () => va(passo) }, ...figli);
+    const testo = passo => [h("span", { class: "n", text: PASSI[passo].num }), h("span", { text: PASSI[passo].breve })];
+    $("mini").append(
+      casella(0, [h("span", { text: PASSI[0].breve })], "ovale"),
+      h("div", { class: "mini-alto" },
+        casella(2, testo(2)),
+        casella(3, [h("span", { class: "n", text: "3" }), h("span", { text: "B" })], "lettera"),
+        casella(3, [h("span", { class: "n", text: "3" }), h("span", { text: "D" })], "lettera"),
+        casella(1, testo(1))),
+      h("div", { class: "mini-basso" }, ...CASELLE_BASSO.map(([p]) => casella(p, testo(p)))));
+  }
+
+  function aggiornaMappa() {
+    const mancanze = verifica(stato.dati);
+    document.querySelectorAll("#mini .casella").forEach(b => {
+      const p = Number(b.dataset.passo), fatta = passoFatto(p, mancanze), attiva = p === stato.passo;
+      b.classList.toggle("fatta", fatta);
+      b.classList.toggle("attiva", attiva);
+      if (attiva) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.setAttribute("aria-label", `${PASSI[p].num ? PASSI[p].num + ", " : ""}${PASSI[p].breve}${fatta ? ", compilata" : ""}`);
+    });
+    let fatte = 0;
+    for (let p = 0; p < ULTIMO; p++) if (passoFatto(p, mancanze)) fatte++;
+    $("avanzamento").textContent = `${fatte} di ${ULTIMO} caselle compilate`;
+  }
+
+  // ---- Il riepilogo: verifica, manifesto compilato, consegna ----
+
+  function disegnaRiepilogo(scheda) {
+    const mancanze = verifica(stato.dati);
+    if (mancanze.length) {
+      scheda.append(h("div", { class: "verifica", role: "status" },
+        h("strong", { text: "Il manifesto non è ancora completo" }),
+        h("ul", {}, ...mancanze.map(x => h("li", {}, h("button", { type: "button", text: "Manca " + x.testo, onclick: () => va(x.passo) })))),
+        h("p", { text: "Puoi completarlo ora, o salvare il lavoro e riprenderlo più tardi. Il PDF si può scaricare anche incompleto." })));
+    } else {
+      scheda.append(h("div", { class: "verifica completa", role: "status" },
+        h("strong", { text: "Il manifesto è completo" }),
+        h("p", { text: "Rileggilo nello schema qui sotto: per correggere una casella, scegli «Modifica»." })));
+    }
+    scheda.append(
+      h("div", { class: "legenda-aree", "aria-hidden": "true" },
+        ...Object.entries(AREE).map(([k, nome]) => h("span", { class: "a-" + k }, h("span", { class: "campione" }), nome))),
+      schemaCompilato(),
+      h("div", { class: "azioni" },
+        h("button", { type: "button", class: "bottone", text: mancanze.length ? "Scarica il PDF (incompleto)" : "Scarica il PDF", onclick: scaricaPdf }),
+        h("button", { type: "button", class: "bottone secondario", text: "Salva il lavoro (.json)", onclick: salvaJson })),
+      h("p", { class: "privacy", text: "I dati restano su questo dispositivo: la pagina li conserva nel browser e non li invia a nessuno. Per riprendere il lavoro in un altro momento o su un altro computer, salva il file .json e riaprilo da qui con «Riprendi da un file»." }));
+  }
+
+  function contenuto(par) {
+    const c = h("div", { class: "cnt" });
+    if (!par.length) { c.append(h("p", { class: "vuoto", text: "Da compilare" })); return c; }
+    let ul = null;
+    for (const p of par) {
+      const figli = [p.b ? h("strong", { text: p.b + (p.t ? ": " : "") }) : null, p.t || null];
+      if (p.li) {
+        if (!ul) { ul = h("ul"); c.append(ul); }
+        ul.append(h("li", {}, ...figli));
+      } else {
+        ul = null;
+        c.append(h("p", { class: p.h ? "h" : p.m ? "m" : null }, ...figli));
+      }
+    }
+    return c;
+  }
+
+  // Il manifesto compilato: ogni casella con il colore della sua area.
+  function schemaCompilato() {
+    const modifica = (passo, nome) => h("button", { type: "button", class: "modifica", text: "Modifica", "aria-label": "Modifica " + nome,
+      onclick: e => { e.stopPropagation(); va(passo); } });
+    const casella = (passo, chiave, titolo, classe = "") => {
+      const area = PASSI[passo].area;
+      return h("div", { class: `m-casella a-${area} ${classe}`, onclick: () => va(passo) },
+        h("div", { class: "m-testa" }, h("span", { class: "campione" }), h("span", { class: "m-titolo", text: titolo }), h("span", { class: "m-num cifre", text: PASSI[passo].num })),
+        contenuto(paragrafi(chiave)),
+        chiave === "azioni" ? h("div", { class: "prossime" },
+          h("div", {}, h("div", { class: "m-titolo", text: "Prossima azione operativa" }), contenuto(paragrafi("operativa"))),
+          h("div", {}, h("div", { class: "m-titolo", text: "Prossima azione simbolica" }), contenuto(paragrafi("simbolica")))) : null,
+        modifica(passo, titolo));
+    };
+    const d = stato.dati;
+    return h("div", { class: "manifesto" },
+      h("div", { class: "m-ovale", onclick: () => va(0) },
+        h("span", { class: "m-etichetta", text: "Salto di qualità" }),
+        h("div", { class: pieno(d.salto) ? "salto" : "cnt" }, pieno(d.salto) ? d.salto.trim() : h("span", { class: "vuoto", text: "Da compilare" })),
+        pieno(d.titolo) ? h("div", { class: "titolo-manifesto", text: "«" + d.titolo.trim() + "»" }) : null,
+        modifica(0, "il salto di qualità")),
+      h("div", { class: "m-alto" },
+        casella(2, "azioni", "Azioni", "m-azioni"),
+        casella(3, "bisogni", "Bisogni"),
+        casella(3, "desideri", "Desideri"),
+        casella(1, "vision", "Vision", "m-vision")),
+      h("div", { class: "m-basso" }, ...CASELLE_BASSO.map(([p, k]) => casella(p, k, PASSI[p].titolo))));
+  }
+
+
+  /* ===================================================================
+     5. PDF
+     Pagina 1: lo schema compilato. Pagine seguenti: il manifesto per esteso.
+     Generato nel browser con jsPDF (font Helvetica, misure in mm).
+     =================================================================== */
+
+  const PDF_COLORI = {
+    blu: [40, 97, 130], titoli: [0, 62, 88], testo: [31, 42, 48], grigio: [88, 97, 106], muto: [110, 117, 123],
+    linea: [226, 220, 210], lineaForte: [200, 196, 190], coralloTesto: [169, 87, 62],
+    aree: { arrivo: [103, 148, 125], azione: [238, 160, 137], senso: [187, 143, 134], appoggi: [230, 219, 201] }
+  };
+  const PT_MM = 0.3528; // un punto tipografico in millimetri
+  const PESO_TINTA = 0.2; // come --peso-tinta nella pagina
+
+  // Colore della palette schiarito sul bianco, come color-mix nella pagina.
+  const tinta = (rgb, a) => rgb.map(c => Math.round(c * a + 255 * (1 - a)));
+
+  // Helvetica di jsPDF conosce solo i caratteri Latin-1: sostituiamo la
+  // punteggiatura tipografica e togliamo il resto (es. emoji).
+  function pulisci(s) {
+    return String(s || "")
+      .replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-")
+      .replace(/…/g, "...").replace(/→/g, "->").replace(/•/g, "-").replace(/[^\x00-\xFF]/g, "")
+      .replace(/[ \t]{2,}/g, " ").replace(/ +([.,;:!?])/g, "$1");
+  }
+
+  function scaricaPdf() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      messaggio("Non riesco a creare il PDF: la libreria non si è caricata. Controlla la connessione e ricarica la pagina (i dati restano)");
+      return;
+    }
+    try { creaPdf(); messaggio(""); }
+    catch (e) { messaggio("Si è verificato un errore nella creazione del PDF"); console.error(e); }
+  }
+
+  // Divide i paragrafi in righe per una larghezza e un corpo dati.
+  function impagina(doc, par, larghezza, corpo) {
+    const lh = corpo * PT_MM * 1.22, righe = [];
+    let altezza = 0;
+    par.forEach((p, i) => {
+      const rientro = p.li ? 2.6 : 0;
+      const pre = p.b ? pulisci(p.b) + (p.t ? ": " : "") : "";
+      doc.setFont("helvetica", p.h ? "bold" : "normal"); doc.setFontSize(corpo);
+      const r = doc.splitTextToSize(pre + pulisci(p.t || ""), (larghezza - rientro) * 0.96);
+      const spazioSopra = p.h && i > 0 ? lh * 0.45 : 0;
+      r.forEach((s, j) => {
+        righe.push({ s, rientro, li: p.li && j === 0, h: p.h, m: p.m, pre: j === 0 && pre && s.indexOf(pre.trim()) === 0 ? pre : null, sopra: j === 0 ? spazioSopra : 0 });
+        altezza += lh + (j === 0 ? spazioSopra : 0);
+      });
+    });
+    return { righe, altezza, lh, corpo };
+  }
+
+  function scriviRiga(doc, r, x, y, corpo) {
+    const C = PDF_COLORI, colore = r.h ? C.titoli : r.m ? C.muto : C.testo;
+    doc.setFontSize(corpo);
+    if (r.li) { doc.setFont("helvetica", "normal"); doc.setTextColor(...C.muto); doc.text("-", x, y); }
+    const xx = x + r.rientro;
+    if (r.pre) {
+      doc.setFont("helvetica", "bold"); doc.setTextColor(...C.testo); doc.text(r.pre, xx, y);
+      const larghezzaPre = doc.getTextWidth(r.pre);
+      doc.setFont("helvetica", "normal"); doc.setTextColor(...colore); doc.text(r.s.slice(r.pre.length), xx + larghezzaPre, y);
+    } else {
+      doc.setFont("helvetica", r.h ? "bold" : "normal"); doc.setTextColor(...colore); doc.text(r.s, xx, y);
+    }
+  }
+
+  // Scrive i paragrafi in un riquadro, riducendo il corpo finché ci stanno.
+  // Se non ci stanno nemmeno al corpo minimo, taglia e scrive "[segue…]".
+  function riempi(doc, par, x, y, w, altezzaMax, corpoMax, esito) {
+    const C = PDF_COLORI;
+    if (!par.length) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...C.muto);
+      doc.text("Da compilare", x, y + 3); return;
+    }
+    let L = null;
+    for (const corpo of [9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6]) {
+      if (corpoMax && corpo > corpoMax) continue;
+      L = impagina(doc, par, w, corpo);
+      if (L.altezza <= altezzaMax) break;
+    }
+    const fine = y + altezzaMax, posizioni = [];
+    let yy = y;
+    for (const r of L.righe) {
+      yy += r.sopra;
+      if (yy + L.lh > fine + 0.01) break;
+      posizioni.push(yy); yy += L.lh;
+    }
+    let n = posizioni.length;
+    const tagliato = n < L.righe.length;
+    if (tagliato) { esito.tagliato = true; n = Math.max(0, n - 1); }
+    for (let j = 0; j < n; j++) scriviRiga(doc, L.righe[j], x, posizioni[j] + L.lh * 0.8, L.corpo);
+    if (tagliato) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(Math.min(L.corpo, 7)); doc.setTextColor(...C.coralloTesto);
+      doc.text(w < 40 ? "[segue]" : "[segue nelle pagine successive]", x, (posizioni.length ? posizioni[n] : y) + L.lh * 0.8);
+    }
+  }
+
+  // Una casella colorata dello schema; restituisce dove comincia il contenuto.
+  function riquadro(doc, x, y, w, altezza, etichetta, numero, area, sotto) {
+    const C = PDF_COLORI, colore = C.aree[area];
+    doc.setFillColor(...tinta(colore, PESO_TINTA)); doc.roundedRect(x, y, w, altezza, 1.8, 1.8, "F");
+    doc.setFillColor(...colore); doc.roundedRect(x + 2.6, y + 2.6, 2.6, 2.6, 0.6, 0.6, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(...C.titoli);
+    const righe = doc.splitTextToSize(pulisci(etichetta), w - 13);
+    righe.forEach((s, i) => doc.text(s, x + 6.6, y + 4.8 + i * 3.1));
+    let alto = y + 4.8 + (righe.length - 1) * 3.1;
+    if (numero) { doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...C.muto); doc.text(numero, x + w - 2.6, y + 4.8, { align: "right" }); }
+    if (sotto) {
+      doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(...C.muto);
+      const rs = doc.splitTextToSize(pulisci(sotto), w - 9);
+      rs.forEach((s, i) => doc.text(s, x + 6.6, alto + 3 + i * 2.7));
+      alto += rs.length * 2.7;
+    }
+    return alto + 2.6;
+  }
+
+  function creaPdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const C = PDF_COLORI, d = stato.dati, M = 18, W = 210 - 2 * M;
+    const esito = { tagliato: false };
+    const stile = (corpo, peso = "normal", colore = C.testo) => { doc.setFont("helvetica", peso); doc.setFontSize(corpo); doc.setTextColor(...colore); };
+    const info = [pulisci(d.nome.trim()), d.data ? dataItaliana(d.data) : ""].filter(Boolean).join(" · ");
+
+    // ---- Pagina 1: lo schema compilato ----
+    const logo = window.LOGO_INGEGNI, lw = 30, lh = lw * logo.altezza / logo.larghezza;
+    try { doc.addImage(logo.src, "PNG", M, M, lw, lh); } catch (e) { /* senza logo il PDF resta valido */ }
+    stile(9, "normal", C.muto); doc.text("Empowerment · Assignment", M + W, M + lh - 1, { align: "right" });
+    let y = M + lh + 10;
+    stile(18, "bold", C.titoli); doc.text("Il manifesto di pre-progetto", M, y);
+    if (info) { stile(9.5, "normal", C.muto); doc.text(info, M, y + 5.5); }
+    y += 10;
+    if (pieno(d.titolo)) {
+      stile(11, "bold", C.blu);
+      const rt = doc.splitTextToSize(pulisci("«" + d.titolo.trim() + "»"), W - 20).slice(0, 2);
+      rt.forEach((s, i) => doc.text(s, 105, y + 4 + i * 5, { align: "center" }));
+      y += 4 + rt.length * 5;
+    }
+
+    // Ovale del salto di qualità
+    const cy = y + 15, rx = 70, ry = 13;
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(...C.lineaForte); doc.setLineWidth(0.35); doc.ellipse(105, cy, rx, ry, "FD");
+    stile(7, "normal", C.muto); doc.text("Salto di qualità", 105, cy - ry + 4.8, { align: "center" });
+    const salto = pulisci((d.salto || "").trim());
+    if (salto) {
+      let corpo = 11, righe;
+      for (; corpo >= 6.5; corpo -= 0.5) {
+        stile(corpo); righe = doc.splitTextToSize(salto, rx * 1.5);
+        if (righe.length * corpo * PT_MM * 1.2 <= ry * 1.2) break;
+      }
+      const lhS = corpo * PT_MM * 1.2, maxRighe = Math.floor(ry * 1.2 / lhS), ys = cy + 2.4 - (Math.min(righe.length, maxRighe) - 1) * lhS / 2;
+      stile(corpo, "normal", C.testo);
+      righe.slice(0, maxRighe).forEach((s, i) => doc.text(s + (i === maxRighe - 1 && righe.length > maxRighe ? "..." : ""), 105, ys + i * lhS, { align: "center" }));
+      if (righe.length > maxRighe) esito.tagliato = true;
+    } else {
+      stile(7.5, "normal", C.muto); doc.text("Da compilare", 105, cy + 2.4, { align: "center" });
+    }
+
+    // Blocco alto: Azioni | Bisogni | Desideri | Vision
+    const FONDO_SCHEMA = 278, RIGA_MIN = 38, G = 2;
+    const y0 = cy + ry + 5;
+    const hTop = Math.max(72, FONDO_SCHEMA - y0 - 3 * RIGA_MIN - 2 * 3 - 3);
+    const wA = 54, wB = 27, wD = 27, xA = M, xB = xA + wA + G, xD = xB + wB + G, xV = xD + wD + G, wV = M + W - xV;
+    const hProssime = Math.round(hTop * 0.3); // le prossime azioni sono la fascia bassa della casella Azioni
+
+    let t = riquadro(doc, xA, y0, wA, hTop, "Azioni", "2", "azione");
+    riempi(doc, paragrafi("azioni"), xA + 2.6, t, wA - 5.2, y0 + hTop - hProssime - t - 1.5, null, esito);
+    doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.6);
+    doc.line(xA, y0 + hTop - hProssime, xA + wA, y0 + hTop - hProssime);
+    doc.line(xA + wA / 2, y0 + hTop - hProssime, xA + wA / 2, y0 + hTop);
+    [["Prossima azione operativa", "operativa", xA], ["Prossima azione simbolica", "simbolica", xA + wA / 2]].forEach(([nome, chiave, x]) => {
+      const yy = y0 + hTop - hProssime;
+      stile(6.2, "bold", C.titoli);
+      const r = doc.splitTextToSize(pulisci(nome), wA / 2 - 4);
+      r.forEach((s, i) => doc.text(s, x + 2, yy + 3.8 + i * 2.6));
+      const inizio = yy + 3.8 + (r.length - 1) * 2.6 + 2;
+      riempi(doc, paragrafi(chiave), x + 2, inizio, wA / 2 - 4, yy + hProssime - inizio - 1.2, 8, esito);
+    });
+    t = riquadro(doc, xB, y0, wB, hTop, "Bisogni", "3", "senso");
+    riempi(doc, paragrafi("bisogni"), xB + 2.6, t, wB - 5.2, y0 + hTop - t - 1.5, 8.5, esito);
+    t = riquadro(doc, xD, y0, wD, hTop, "Desideri", "3", "senso");
+    riempi(doc, paragrafi("desideri"), xD + 2.6, t, wD - 5.2, y0 + hTop - t - 1.5, 8.5, esito);
+    t = riquadro(doc, xV, y0, wV, hTop, "Vision", "1", "arrivo", "con data e indicatori di risultato raggiunto");
+    riempi(doc, paragrafi("vision"), xV + 2.6, t, wV - 5.2, y0 + hTop - t - 1.5, null, esito);
+
+    // Tre righe in basso, due caselle ciascuna
+    const yb = y0 + hTop + 3, hB = (FONDO_SCHEMA - yb - 2 * 3) / 3, wH = (W - 3) / 2;
+    for (let i = 0; i < 3; i++) {
+      const yy = yb + i * (hB + 3);
+      CASELLE_BASSO.slice(i * 2, i * 2 + 2).forEach(([passo, chiave], j) => {
+        const x = M + j * (wH + 3);
+        const tt = riquadro(doc, x, yy, wH, hB, PASSI[passo].titolo, PASSI[passo].num, PASSI[passo].area);
+        riempi(doc, paragrafi(chiave), x + 2.6, tt, wH - 5.2, yy + hB - tt - 1.5, null, esito);
+      });
+    }
+
+    // ---- Pagine seguenti: il manifesto per esteso ----
+    doc.addPage();
+    const FONDO = 274;
+    y = M;
+    const spazio = altezza => { if (y + altezza > FONDO) { doc.addPage(); y = M; } };
+    function titoloSezione(numero, testo, area) {
+      spazio(20);
+      y += 6;
+      doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, y, M + W, y);
+      y += 8;
+      let x = M;
+      if (numero) { stile(13, "normal", C.muto); doc.text(numero, x, y); x += 8; }
+      if (area) { doc.setFillColor(...C.aree[area]); doc.roundedRect(x, y - 3.4, 3.4, 3.4, 0.8, 0.8, "F"); x += 6; }
+      stile(13, "bold", C.titoli); doc.text(pulisci(testo), x, y);
+      y += 5;
+    }
+    function scriviParagrafi(par) {
+      const corpo = 10.5;
+      const L = impagina(doc, par.length ? par : [{ t: "Nessuna risposta", m: true }], W, corpo);
+      for (const r of L.righe) {
+        spazio(L.lh + r.sopra); y += r.sopra;
+        scriviRiga(doc, r, M, y + L.lh * 0.8, corpo); y += L.lh;
+      }
+      y += 1.5;
+    }
+    function sottotitolo(s) { spazio(10); y += 2; stile(10.5, "bold", C.titoli); doc.text(pulisci(s), M, y + 3.5); y += 5.5; }
+
+    stile(18, "bold", C.titoli); doc.text("Il manifesto per esteso", M, y + 4); y += 8;
+    if (info) { stile(9.5, "normal", C.muto); doc.text(info, M, y + 2); y += 4; }
+
+    titoloSezione("", "Il salto di qualità");
+    scriviParagrafi(paragrafi("salto"));
+    if (pieno(d.titolo)) { sottotitolo("Titolo"); scriviParagrafi([{ t: "«" + d.titolo.trim() + "»" }]); }
+    titoloSezione("1", "Vision", "arrivo"); scriviParagrafi(paragrafi("vision"));
+    titoloSezione("2", "Azioni", "azione"); scriviParagrafi(paragrafi("azioni"));
+    sottotitolo("Prossima azione operativa"); scriviParagrafi(paragrafi("operativa"));
+    sottotitolo("Prossima azione simbolica"); scriviParagrafi(paragrafi("simbolica"));
+    titoloSezione("3", "Bisogni e desideri", "senso");
+    sottotitolo("Bisogni"); scriviParagrafi(paragrafi("bisogni"));
+    sottotitolo("Desideri"); scriviParagrafi(paragrafi("desideri"));
+    CASELLE_BASSO.forEach(([passo, chiave]) => {
+      titoloSezione(PASSI[passo].num, PASSI[passo].titolo, PASSI[passo].area);
+      scriviParagrafi(paragrafi(chiave));
+    });
+
+    // Piè di pagina
+    const pagine = doc.getNumberOfPages();
+    for (let p = 1; p <= pagine; p++) {
+      doc.setPage(p);
+      doc.setDrawColor(...C.linea); doc.setLineWidth(0.3); doc.line(M, 284, M + W, 284);
+      stile(8, "normal", C.muto);
+      doc.text("ingegni · Training per lo sviluppo manageriale" + (p === 1 && esito.tagliato ? " · alcune caselle continuano nelle pagine successive" : ""), M, 289);
+      doc.text(`${p} / ${pagine}`, M + W, 289, { align: "right" });
+    }
+    doc.save(nomeFile("pdf"));
+  }
+
+
+  /* ===================================================================
+     6. UTILITÀ
+     =================================================================== */
+
+  function oggi() {
+    const d = new Date(), due = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
+  }
+  function dataItaliana(iso) {
+    const p = String(iso || "").split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : "";
+  }
+  function piuMesi(iso, mesi) {
+    const [a, m, g] = iso.split("-").map(Number), d = new Date(a, m - 1 + mesi, g), due = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`;
+  }
+  function slug(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  }
+  function nomeFile(estensione) {
+    const n = slug(stato.dati.nome);
+    return `manifesto-pre-progetto${n ? "-" + n : ""}-${oggi()}.${estensione}`;
+  }
+  function scaricaFile(blob, nome) {
+    const a = h("a", { href: URL.createObjectURL(blob), download: nome });
+    document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+
+  /* ===================================================================
+     7. PULSANTI E AVVIO
+     =================================================================== */
+
+  $("bottone-salva").addEventListener("click", salvaJson);
+  $("bottone-apri").addEventListener("click", () => { $("file-json").value = ""; $("file-json").click(); });
+  $("file-json").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) apriJson(f); });
+  $("bottone-nuovo").addEventListener("click", () => {
+    if (haContenuti() && !confirm("Vuoi cominciare un nuovo manifesto? Quello aperto verrà cancellato da questa pagina: se non l’hai salvato, salvalo prima in un file.")) return;
+    stato = { dati: vuoto(), passo: 0 };
+    messaggio("");
+    salva();
+    disegnaPasso();
+    statoSalvataggio("Nuovo manifesto");
+  });
+
+  document.querySelectorAll("[data-logo]").forEach(img => { img.src = window.LOGO_INGEGNI.src; });
+  if (window.matchMedia("(max-width: 1040px)").matches) $("mappa").removeAttribute("open");
+  carica();
+  costruisciMappa();
+  disegnaPasso();
+})();
+</script>
+</body>
+</html>

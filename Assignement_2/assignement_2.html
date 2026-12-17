@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manifesto di pre-progetto · ingegni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --blu:#2C5E84; --blu-scuro:#123B57; --verde:#68937A; --corallo:#ED9F87; --badge:#6A8299;
+  --carta:#FBF8F3; --carta-2:#F3EDE3; --superficie:#FFFFFF;
+  --testo:#1D2B36; --testo-2:#4F5D68; --linea:#E2DACD; --titoli:#123B57;
+  --scelta:#E8F0F6; --evid:#FBEDE7; --evid-bordo:#D9846A; --cons:#EEF3EF; --cons-bordo:#6A9078;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --blu:#8DB7D6; --blu-scuro:#D7E6F1; --badge:#7E98AE; --carta:#111A21; --carta-2:#18232C; --superficie:#1B2731;
+    --testo:#E6ECF0; --testo-2:#A9B6C0; --linea:#2C3B47; --titoli:#E6EEF4; --scelta:#22394B;
+    --evid:#3A2A24; --evid-bordo:#F0A88F; --cons:#243029; --cons-bordo:#8CC4A1;
+  }
+}
+:root[data-theme="dark"]{
+  --blu:#8DB7D6; --blu-scuro:#D7E6F1; --badge:#7E98AE; --carta:#111A21; --carta-2:#18232C; --superficie:#1B2731;
+  --testo:#E6ECF0; --testo-2:#A9B6C0; --linea:#2C3B47; --titoli:#E6EEF4; --scelta:#22394B;
+  --evid:#3A2A24; --evid-bordo:#F0A88F; --cons:#243029; --cons-bordo:#8CC4A1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--carta);color:var(--testo);font:400 18px/1.6 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;color:var(--titoli);line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(1.6rem,4.5vw,2.1rem);font-weight:800;letter-spacing:-.015em}
+h2{font-size:1.3rem;font-weight:800;margin:0}
+h3{font-size:1rem;font-weight:700;margin:22px 0 4px}
+p{margin:0 0 1em}
+button{font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--linea)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{color:var(--blu);display:block}
+.logo svg{height:28px;width:auto;display:block}
+.tag{font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-2)}
+main.wrap{padding-top:32px;padding-bottom:56px}
+.intro{max-width:760px}
+.eyebrow{font:700 .76rem/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);display:block;margin-bottom:12px}
+.lead{color:var(--testo-2)}
+.nota{font-size:.95rem;color:var(--testo-2)}
+
+/* barra dei file */
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 26px;padding:12px 14px;background:var(--carta-2);border-radius:12px}
+.barra .stato-salv{font-size:.9rem;color:var(--testo-2);margin-right:auto}
+.btn{font:700 .92rem/1 Montserrat,sans-serif;padding:15px 24px;border-radius:999px;cursor:pointer;border:2px solid var(--blu);background:var(--blu);color:var(--carta)}
+.btn.vuoto-btn{background:transparent;color:var(--blu)}
+.btn.piccolo{padding:10px 16px;font-size:.8rem}
+.btn:focus-visible,.box:focus-visible,.ovale:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+.btn[disabled]{opacity:.45;cursor:default}
+
+/* impaginazione */
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;align-items:start}
+.mappa{position:sticky;top:16px}
+.mappa summary{display:none}
+.avanz{font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--testo-2);margin:14px 0 6px}
+.barra-avanz{height:6px;border-radius:99px;background:var(--linea);overflow:hidden}
+.barra-avanz span{display:block;height:100%;background:var(--verde);width:0;transition:width .3s}
+
+/* lo schema */
+.schema{--g:8px;display:grid;gap:var(--g);color:var(--testo)}
+.ovale{justify-self:center;width:62%;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid var(--blu);border-radius:50%;padding:8px 18px;background:var(--superficie);box-shadow:0 4px 14px rgba(18,59,87,.12);cursor:pointer;font:800 .68rem/1.2 Montserrat,sans-serif;color:var(--blu-scuro);text-transform:uppercase;letter-spacing:.08em;position:relative;transition:background .15s,border-color .15s,box-shadow .15s}
+.ovale::after{content:"";position:absolute;left:50%;bottom:calc(-1 * var(--g) - 2px);width:2px;height:var(--g);margin-left:-1px;background:var(--blu)}
+.alto{display:grid;grid-template-columns:1.6fr .5fr .5fr 1.6fr;grid-template-areas:"az b d vi";gap:var(--g);min-height:176px}
+.basso{display:grid;grid-template-columns:1fr 1fr;gap:var(--g)}
+.box{position:relative;border:1px solid var(--linea);background:var(--superficie);border-radius:10px;padding:9px 9px 10px;box-shadow:0 1px 2px rgba(18,59,87,.06);cursor:pointer;text-align:left;min-height:64px;display:flex;flex-direction:column;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.box:hover,.ovale:hover{border-color:var(--blu);box-shadow:0 4px 12px rgba(18,59,87,.14)}
+.box:hover{transform:translateY(-1px)}
+.box .et{display:block;font:700 .56rem/1.25 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--blu);padding:2px 0 0 25px;min-height:18px}
+.box .sub{font:400 .62rem/1.25 "Source Sans 3",sans-serif;color:var(--testo-2);display:block;text-transform:none;letter-spacing:0;margin-top:2px}
+.n{position:absolute;left:8px;top:8px;width:19px;height:19px;border-radius:50%;background:var(--badge);color:#fff;font:700 .62rem/19px Montserrat,sans-serif;text-align:center;transition:background .15s}
+.az{grid-area:az;padding:0;overflow:hidden}
+.az>.et{padding:11px 9px 0 34px}
+.az .n{left:9px;top:9px}
+.az .prossime{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;background:var(--carta-2);border-top:1px dashed var(--linea)}
+.az .prossime>div{padding:6px 5px 7px 7px;line-height:1.1}
+.az .prossime>div+div{border-left:1px dashed var(--linea)}
+.az .prossime .et{font-size:.46rem;line-height:1.15;padding:0;min-height:0;color:var(--blu-scuro);letter-spacing:.01em}
+.az .prossime .sub{font-size:.52rem;line-height:1.1}
+.b{grid-area:b}.d{grid-area:d}.vi{grid-area:vi}
+.b,.d{align-items:center;background:var(--carta-2);padding:10px 4px 34px}
+.b .et,.d .et{padding:0;font:800 1rem/1 Montserrat,sans-serif;color:var(--blu);text-align:center}
+.b .n,.d .n{left:50%;top:auto;bottom:9px;margin-left:-9.5px}
+.vi::before{content:"";position:absolute;right:10px;top:10px;width:11px;height:11px;border-radius:50%;background:var(--corallo)}
+.vi .et{padding-right:16px}
+.box.fatto,.ovale.fatto{background:var(--cons);border-color:var(--cons-bordo)}
+.box.fatto .n{background:var(--verde)}
+.az.fatto .prossime{background:transparent;border-top-color:var(--cons-bordo)}
+.az.fatto .prossime>div+div{border-left-color:var(--cons-bordo)}
+.box.attivo,.ovale.attivo{border-color:var(--blu);background:var(--scelta);box-shadow:0 0 0 3px rgba(44,94,132,.22)}
+.az.attivo .prossime{background:transparent;border-top-color:var(--blu)}
+.az.attivo .prossime>div+div{border-left-color:var(--blu)}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--testo-2);margin-top:12px}
+.legenda i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid var(--linea);background:var(--superficie)}
+.legenda i.l-att{background:var(--scelta);border:2px solid var(--blu)}
+.legenda i.l-ok{background:var(--cons);border-color:var(--cons-bordo)}
+
+/* schema compilato (riepilogo) */
+.schema.pieno{--g:10px}
+.schema.pieno .ovale{width:min(100%,540px);min-height:104px;padding:16px 40px;font-size:.62rem}
+.schema.pieno .ovale .cnt{font:600 1.04rem/1.35 "Source Sans 3",sans-serif;text-transform:none;letter-spacing:0;color:var(--testo);margin-top:6px}
+.schema.pieno .ovale .cnt.m{font-weight:400;font-style:italic;color:var(--testo-2);font-size:.95rem}
+.schema.pieno .alto{grid-template-columns:1.5fr 1fr 1fr 1.6fr;min-height:0}
+.schema.pieno .box{min-height:130px;padding:11px 12px 12px}
+.schema.pieno .box.fatto{background:var(--superficie);border-color:var(--linea)}
+.schema.pieno .ovale.fatto{background:var(--superficie);border-color:var(--blu)}
+.schema.pieno .b,.schema.pieno .d{background:var(--carta-2);align-items:stretch}
+.schema.pieno .box .et{font-size:.62rem;padding-left:27px}
+.schema.pieno .b .et,.schema.pieno .d .et{font:700 .62rem/1.25 Montserrat,sans-serif;letter-spacing:.07em;text-align:left;padding:2px 0 0 27px;min-height:18px}
+.schema.pieno .d .et{padding-left:0}
+.schema.pieno .n{left:10px;top:10px;bottom:auto;width:20px;height:20px;line-height:20px;font-size:.64rem;margin:0}
+.schema.pieno .az{padding:0}
+.schema.pieno .az>.et{padding:13px 12px 0 37px}
+.schema.pieno .az>.cnt{padding:0 12px 12px}
+.schema.pieno .az .prossime{background:var(--carta-2);border-top-color:var(--linea)}
+.schema.pieno .az .prossime>div{padding:9px 10px 10px}
+.schema.pieno .az .prossime>div+div{border-left-color:var(--linea)}
+.schema.pieno .az .prossime .et{font-size:.54rem;padding:0;min-height:0}
+.schema.pieno .vi::before{top:12px;right:12px}
+.cnt{font-size:.86rem;line-height:1.42;margin-top:6px;overflow-wrap:break-word}
+.b .cnt,.d .cnt,.prossime .cnt{-webkit-hyphens:auto;hyphens:auto}
+.cnt p{margin:0 0 5px}
+.cnt ul{margin:0 0 5px;padding-left:16px}
+.cnt li{margin:0 0 3px}
+.cnt li::marker{color:var(--badge)}
+.cnt .h{font:700 .6rem/1.3 Montserrat,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--blu);margin:9px 0 3px}
+.cnt .m{color:var(--testo-2);font-style:italic}
+.cnt .vuoto{display:inline-block;border:1px dashed var(--linea);border-radius:6px;padding:3px 9px;color:var(--testo-2);font-style:italic;font-size:.8rem}
+
+/* scheda del passo */
+.card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r);padding:26px}
+.passo-testa{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.cerchio{flex:none;width:46px;height:46px;border-radius:50%;background:var(--badge);color:#fff;font:700 1.3rem/46px Montserrat,sans-serif;text-align:center}
+.passo-testa .di{font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--corallo);display:block;margin-bottom:6px}
+.istr{margin:0 0 6px}
+.istr ul{margin:0 0 1em;padding-left:22px}
+.istr li{margin-bottom:4px}
+details.video{background:var(--carta-2);border-radius:12px;padding:12px 16px;margin:14px 0 4px}
+details.video summary{cursor:pointer;font:700 .82rem/1.3 Montserrat,sans-serif;color:var(--titoli);letter-spacing:.02em}
+details.video ul{margin:10px 0 2px;padding-left:20px;font-size:.97rem}
+details.video li{margin-bottom:8px}
+label.campo,.campo-et{display:block;font-weight:700;margin:20px 0 6px;color:var(--titoli)}
+.campo-et small,label.campo small{font-weight:400;color:var(--testo-2);font-size:.9rem}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;font-size:1rem;color:var(--testo);background:var(--carta);border:1.5px solid var(--linea);border-radius:10px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blu)}
+input[type=date]{max-width:220px}
+.riga2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lista{display:grid;gap:8px}
+.voce{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.voce .campi{display:grid;gap:6px}
+.voce.coppia .campi{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.voce.concat .campi{grid-template-columns:150px minmax(0,1fr)}
+.voce textarea{min-height:46px}
+.togli{width:40px;height:44px;border-radius:10px;border:1.5px solid var(--linea);background:transparent;color:var(--testo-2);cursor:pointer;font-size:1.2rem;line-height:1}
+.togli:hover{border-color:var(--evid-bordo);color:var(--evid-bordo)}
+.aggiungi{margin-top:8px;background:none;border:0;color:var(--blu);font:700 .85rem Montserrat,sans-serif;cursor:pointer;padding:6px 0}
+.aggiungi:hover{text-decoration:underline}
+.prossima{background:var(--carta-2);border-radius:12px;padding:6px 16px 16px;margin-top:14px}
+.avviso{font-size:.93rem;color:var(--evid-bordo);margin:6px 0 0;min-height:0}
+.avviso:empty{display:none}
+.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:28px;flex-wrap:wrap}
+.nav .conta{font-size:.9rem;color:var(--testo-2)}
+.mancanze{background:var(--evid);border:1px solid var(--evid-bordo);border-radius:12px;padding:12px 16px;margin:0 0 18px}
+.mancanze ul{margin:6px 0 0;padding-left:20px}
+.mancanze button{background:none;border:0;padding:0;color:var(--blu);text-decoration:underline;cursor:pointer;font:inherit;text-align:left}
+.ok{background:var(--cons);border:1px solid var(--cons-bordo);border-radius:12px;padding:12px 16px;margin:0 0 18px}
+.msg{font-size:.95rem;color:var(--evid-bordo);min-height:1.4em;margin-top:10px}
+footer{border-top:1px solid var(--linea);padding:20px 0 32px;font-size:.88rem;color:var(--testo-2)}
+footer .logo svg{height:20px}
+footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:920px){
+  .layout{grid-template-columns:1fr;gap:18px}
+  .mappa{position:static;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r);padding:12px 16px}
+  .mappa summary{display:block;cursor:pointer;font:700 .85rem Montserrat,sans-serif;color:var(--titoli)}
+  .mappa[open] summary{margin-bottom:12px}
+  .mappa .schema{max-width:380px;margin:0 auto}
+}
+@media (max-width:640px){
+  .card{padding:18px}
+  .riga2,.voce.coppia .campi,.voce.concat .campi{grid-template-columns:1fr}
+  header.top .tag{display:none}
+  .schema.pieno .alto{grid-template-columns:1fr 1fr;grid-template-areas:"az vi" "b d"}
+  .schema.pieno .ovale{width:100%}
+  .nav .btn{padding:13px 18px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="112 112 1344 382"><g fill="currentColor" fill-rule="evenodd"><path d="M 147 126 C 159.148438 126 169 135.851562 169 148 C 169 160.148438 159.148438 170 147 170 C 134.851562 170 125 160.148438 125 148 C 125 135.851562 134.851562 126 147 126 "/><path d="M 126 193 L 168 193 L 168 388 L 126 388 Z M 126 193 "/><path d="M 204 387 L 204 285 C 204 228.113281 250.113281 182 307 182 C 363.886719 182 410 228.113281 410 285 L 410 387 L 369 387 L 369 285 C 369 250.757812 341.242188 223 307 223 C 272.757812 223 245 250.757812 245 285 L 245 387 Z M 204 387 "/><path d="M 482 285 C 482 320.898438 511.101562 350 547 350 C 582.898438 350 612 320.898438 612 285 C 612 249.101562 582.898438 220 547 220 C 511.101562 220 482 249.101562 482 285 M 444 285 C 444 341.886719 490.113281 388 547 388 C 603.886719 388 650 341.886719 650 285 C 650 228.113281 603.886719 182 547 182 C 490.113281 182 444 228.113281 444 285 "/><path d="M 449.769531 409 C 466.882812 463.25 524.730469 493.359375 578.980469 476.246094 C 611.023438 466.140625 636.125 441.042969 646.230469 409 L 605.128906 409 C 588.007812 440.550781 548.550781 452.25 516.996094 435.128906 C 505.945312 429.128906 496.867188 420.054688 490.871094 409 Z M 449.769531 409 "/><path d="M 722.230469 216 C 731.625 180.78125 767.792969 159.847656 803.011719 169.242188 C 825.84375 175.332031 843.679688 193.167969 849.769531 216 Z M 685.261719 249 C 676.433594 193.363281 714.378906 141.105469 770.015625 132.277344 C 825.652344 123.449219 877.914062 161.398438 886.738281 217.035156 C 888.421875 227.621094 888.421875 238.410156 886.738281 249 Z M 685.261719 249 "/><path d="M 689.828125 273 C 708.601562 326.113281 766.878906 353.953125 819.988281 335.179688 C 849.046875 324.910156 871.902344 302.054688 882.171875 273 L 841.398438 273 C 822.625 303.597656 782.597656 313.179688 752.003906 294.402344 C 743.28125 289.050781 735.949219 281.71875 730.601562 273 Z M 689.828125 273 "/><path d="M 960 280 C 960 315.898438 989.101562 345 1025 345 C 1060.898438 345 1090 315.898438 1090 280 C 1090 244.101562 1060.898438 215 1025 215 C 989.101562 215 960 244.101562 960 280 M 922 280 C 922 336.886719 968.113281 383 1025 383 C 1081.886719 383 1128 336.886719 1128 280 C 1128 223.113281 1081.886719 177 1025 177 C 968.113281 177 922 223.113281 922 280 "/><path d="M 926.769531 404 C 943.882812 458.25 1001.730469 488.359375 1055.980469 471.246094 C 1088.023438 461.140625 1113.125 436.042969 1123.230469 404 L 1082.128906 404 C 1065.007812 435.550781 1025.550781 447.25 993.996094 430.128906 C 982.945312 424.128906 973.867188 415.054688 967.871094 404 Z M 926.769531 404 "/><path d="M 1162 382 L 1162 281 C 1162 224.113281 1208.113281 178 1265 178 C 1321.886719 178 1368 224.113281 1368 281 L 1368 382 L 1327 382 L 1327 281 C 1327 246.757812 1299.242188 219 1265 219 C 1230.757812 219 1203 246.757812 1203 281 L 1203 382 Z M 1162 382 "/><path d="M 1421 124 C 1433.148438 124 1443 133.851562 1443 146 C 1443 158.148438 1433.148438 168 1421 168 C 1408.851562 168 1399 158.148438 1399 146 C 1399 133.851562 1408.851562 124 1421 124 "/><path d="M 1400 188 L 1442 188 L 1442 382 L 1400 382 Z M 1400 188 "/></g></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 1344 382" role="img" aria-label="ingegni"><use href="#logo"/></svg></span>
+    <span class="tag">Empowerment</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <span class="eyebrow">Assignment · Manifesto di pre-progetto</span>
+    <h1>Il manifesto di pre-progetto</h1>
+    <p class="lead">Il manifesto mette in ordine, intorno a un tuo <strong>salto di qualità</strong>, quello che hai lavorato nel percorso: dove vuoi arrivare, che cosa farai, perché lo fai e su che cosa puoi contare. Non è un piano di progetto, con Gantt e business plan: è il disegno di un passo avanti, prima di progettarlo.</p>
+    <p class="lead">Lo schema ha nove caselle, che compilerai una alla volta. Puoi interrompere quando vuoi e salvare il lavoro in un file, per riprenderlo più tardi; alla fine scaricherai il manifesto compilato in PDF.</p>
+  </div>
+
+  <div class="barra" role="group" aria-label="Salvataggio">
+    <span class="stato-salv" id="stato-salv" role="status">Il lavoro si salva automaticamente su questo dispositivo.</span>
+    <button class="btn piccolo" type="button" id="salva-json">Salva il lavoro (.json)</button>
+    <button class="btn piccolo vuoto-btn" type="button" id="apri-json">Riprendi da un file</button>
+    <button class="btn piccolo vuoto-btn" type="button" id="nuovo">Nuovo manifesto</button>
+    <input type="file" id="file-json" accept=".json,application/json" class="sr" tabindex="-1" aria-hidden="true">
+  </div>
+
+  <div class="layout">
+    <details class="mappa" id="mappa" open>
+      <summary>Lo schema del manifesto</summary>
+      <div id="schema-mini"></div>
+      <div class="avanz" id="avanz-testo"></div>
+      <div class="barra-avanz"><span id="avanz-barra"></span></div>
+      <div class="legenda"><span><i></i>da compilare</span><span><i class="l-att"></i>in compilazione</span><span><i class="l-ok"></i>compilato</span></div>
+    </details>
+
+    <section class="card" id="passo" aria-live="polite"></section>
+  </div>
+
+  <p class="msg" id="msg" role="status"></p>
+  <p class="nota">I dati restano su questo dispositivo: la pagina non li invia a nessuno. Per riprendere il lavoro in un altro momento o su un altro computer, salva il file .json e riaprilo da qui con «Riprendi da un file».</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 1344 382" role="img" aria-label="ingegni"><use href="#logo"/></svg></span>
+    <span>Training per lo sviluppo manageriale</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var APP = "ingegni-manifesto-pre-progetto", VERSIONE = 1, CHIAVE = APP + "-v1";
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ---------- dati ----------
+  function vuoto(){
+    return {
+      nome: "", data: oggi(), titolo: "", salto: "",
+      vision: { frase: "", data: "", risultato: [""], progresso: [""] },
+      azioni: { elenco: [{ testo: "", cat: "" }], operativa: { testo: "", data: "" }, simbolica: { testo: "", data: "" } },
+      bisogni: [""], desideri: [""],
+      risorseInterne: [{ car: "", quando: "" }],
+      intervenienti: [""],
+      risorseEsterne: [""],
+      sponsor: [{ nome: "", aiuto: "" }],
+      bypassing: [{ killer: "", strategie: "" }],
+      generativita: ""
+    };
+  }
+  var stato = { dati: vuoto(), passo: 0 };
+
+  function get(path){ return path.split(".").reduce(function(o, k){ return o == null ? undefined : o[k]; }, stato.dati); }
+  function set(path, v){
+    var k = path.split("."), o = stato.dati;
+    for (var i = 0; i < k.length - 1; i++) o = o[k[i]];
+    o[k[k.length - 1]] = v;
+  }
+  function pieno(s){ return String(s || "").trim() !== ""; }
+  function voci(arr, campo){ return (arr || []).filter(function(x){ return campo ? pieno(x[campo]) : pieno(x); }); }
+
+  // normalizza i dati letti da file o dalla memoria del browser
+  function normalizza(d){
+    var v = vuoto();
+    if (!d || typeof d !== "object") return v;
+    function str(x){ return typeof x === "string" ? x : ""; }
+    function arrS(x){ var a = Array.isArray(x) ? x.map(str) : []; return a.length ? a : [""]; }
+    function arrO(x, chiavi){
+      var a = Array.isArray(x) ? x.map(function(o){ var r = {}; chiavi.forEach(function(k){ r[k] = str(o && o[k]); }); return r; }) : [];
+      if (!a.length){ var r = {}; chiavi.forEach(function(k){ r[k] = ""; }); a = [r]; }
+      return a;
+    }
+    v.nome = str(d.nome); v.data = str(d.data) || v.data; v.titolo = str(d.titolo); v.salto = str(d.salto);
+    var vi = d.vision || {};
+    v.vision = { frase: str(vi.frase), data: str(vi.data), risultato: arrS(vi.risultato), progresso: arrS(vi.progresso) };
+    var az = d.azioni || {};
+    v.azioni = {
+      elenco: arrO(az.elenco, ["testo", "cat"]),
+      operativa: { testo: str(az.operativa && az.operativa.testo), data: str(az.operativa && az.operativa.data) },
+      simbolica: { testo: str(az.simbolica && az.simbolica.testo), data: str(az.simbolica && az.simbolica.data) }
+    };
+    v.bisogni = arrS(d.bisogni); v.desideri = arrS(d.desideri);
+    v.risorseInterne = arrO(d.risorseInterne, ["car", "quando"]);
+    v.intervenienti = arrS(d.intervenienti); v.risorseEsterne = arrS(d.risorseEsterne);
+    v.sponsor = arrO(d.sponsor, ["nome", "aiuto"]);
+    v.bypassing = arrO(d.bypassing, ["killer", "strategie"]);
+    v.generativita = str(d.generativita);
+    return v;
+  }
+
+  // ---------- memoria del browser ----------
+  var timerSalv = null;
+  function salva(){
+    try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch(e){}
+    clearTimeout(timerSalv);
+    timerSalv = setTimeout(function(){
+      var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+      $("stato-salv").textContent = "Salvato su questo dispositivo alle " + p(d.getHours()) + ":" + p(d.getMinutes()) + ".";
+    }, 400);
+    aggiornaMappa();
+  }
+  function carica(){
+    try {
+      var s = JSON.parse(localStorage.getItem(CHIAVE));
+      if (s && s.dati){ stato.dati = normalizza(s.dati); stato.passo = Math.max(0, Math.min(PASSI.length - 1, s.passo | 0)); }
+    } catch(e){}
+  }
+
+  // ---------- utilità ----------
+  function oggi(){
+    var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function dataIt(iso){
+    if (!iso) return "";
+    var p = iso.split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+  }
+  function piuMesi(iso, m){
+    var p = iso.split("-").map(Number), d = new Date(p[0], p[1] - 1 + m, p[2]);
+    var q = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + q(d.getMonth() + 1) + "-" + q(d.getDate());
+  }
+  function el(tag, attrs, kids){
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      var v = attrs[k];
+      if (v == null) return;
+      if (k === "text") n.textContent = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k === "class") n.className = v;
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    });
+    (kids || []).forEach(function(c){ if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function slug(s){
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  }
+  function nomeFile(ext){
+    var n = slug(stato.dati.nome);
+    return "manifesto-pre-progetto" + (n ? "-" + n : "") + "-" + oggi() + "." + ext;
+  }
+  function messaggio(t){ $("msg").textContent = t || ""; }
+
+  // ---------- i passi ----------
+  var CATEGORIE = [
+    { v: "", t: "Senza categoria" },
+    { v: "continuare", t: "Continuare a…" },
+    { v: "smettere", t: "Smettere di…" },
+    { v: "cominciare", t: "Cominciare a…" }
+  ];
+
+  var PASSI = [
+    { num: "", titolo: "Il salto di qualità", di: "Prima di cominciare",
+      istr: "<p>Scegli uno dei tuoi prossimi salti di qualità che sei disponibile a condividere in questo contesto, e scrivilo in una frase. Tutte le caselle del manifesto si riferiscono a questo salto.</p>",
+      video: [
+        "Il salto di qualità è lo <em>step up</em> che hai deciso di realizzare nelle tue competenze o metacompetenze, perché hai individuato i tuoi desideri, oltre ai tuoi bisogni.",
+        "Il titolo è facoltativo: mettilo se ti aiuta. Può essere ispirazionale, come quello di uno dei manifesti di Maurizio Bernascone: «Non è che ti fermi perché sei vecchio, sei vecchio perché ti fermi»."
+      ],
+      campi: function(c){
+        c.appendChild(campo("salto", "Il tuo salto di qualità", { area: true, ph: "In una frase: il passo avanti che vuoi fare." }));
+        c.appendChild(campo("titolo", "Il titolo del manifesto", { facolt: true, ph: "Una frase che ti ispiri e ti ricordi perché lo fai." }));
+        var r = el("div", { class: "riga2" });
+        r.appendChild(el("div", null, [campo("nome", "Il tuo nome", { facolt: true, nota: "Compare nel PDF." })]));
+        r.appendChild(el("div", null, [campo("data", "Data di compilazione", { tipo: "date" })]));
+        c.appendChild(r);
+      }
+    },
+    { num: "1", titolo: "Vision", chiave: "vision",
+      istr: "<ul><li>È il tuo punto d’arrivo: che cosa succede quando sei lì?</li><li>È la “pensabilità”, il disegno mentale, la prefigurazione del tuo salto di qualità: com’è una volta realizzato? Da che cosa rilevi che l’hai fatto?</li><li>Oltre alla data, fissa anche alcuni indicatori di risultato raggiunto.</li></ul>",
+      video: [
+        "Nella vision va quello che succederà <em>the day after</em>, il giorno dopo la data che fissi come limite: non che cosa farai per arrivarci, ma com’è il salto una volta compiuto.",
+        "Per la data, cerca un arco temporale sensato fra il desiderio che il salto sia compiuto ieri e la paura che non lo sia mai: dipende dall’altezza del gradino. Se va oltre i 36 mesi, scegli uno <em>step up</em> intermedio che stia entro i tre anni.",
+        "Gli indicatori non devono essere per forza misurabili, ma almeno oggettivamente rilevabili. «Mi sentirò meglio» non lo è, perché dipende da troppe variabili; «avrò due ore libere in più al giorno» sì.",
+        "Gli indicatori di progresso sono facoltativi: servono soprattutto quando l’arco temporale non è brevissimo.",
+        "Un esempio dal video: «Riuscire a essere altrettanto efficace, in termini di risultati per i miei clienti, quando lavoro in inglese così come quando lavoro in italiano». Non si limita al parlare meglio l’inglese: riguarda l’effetto che il linguaggio ha sui comportamenti degli altri."
+      ],
+      campi: function(c){
+        c.appendChild(campo("vision.frase", "La tua vision", { area: true, ph: "Com’è il giorno dopo il traguardo? Che cosa succede, che cosa è cambiato?" }));
+        var d = campo("vision.data", "Entro quando", { tipo: "date" });
+        d.appendChild(el("p", { class: "avviso", id: "avv-vision" }));
+        c.appendChild(d);
+        c.appendChild(lista("vision.risultato", "Indicatori di risultato raggiunto", { ph: "Da che cosa rileverai che l’hai fatto?", agg: "Aggiungi un indicatore" }));
+        c.appendChild(lista("vision.progresso", "Indicatori di progresso", { facolt: true, ph: "Da che cosa rileverai che sei a buon punto?", agg: "Aggiungi un indicatore" }));
+      },
+      dopo: avvisiDate
+    },
+    { num: "2", titolo: "Azioni", chiave: "azioni",
+      istr: "<ul><li>Scrivi tutte le azioni che per prime ti vengono in mente tra quelle che saranno da fare: non è un business plan, bensì un elenco non ordinato (né per importanza né dal lato cronologico) di azioni. Se ti è utile, puoi raggrupparle nelle tre categorie di intenzioni: continuare a…, smettere di…, cominciare a….</li><li>Indica, quindi, la <strong>prossima azione operativa</strong>, quella che rompe un’inerzia, e la <strong>prossima azione simbolica</strong>, spesso di bypassing di un “killer”. Per entrambe, fissa la data.</li></ul>",
+      video: [
+        "Butta giù tutti i comportamenti che sai di dover mettere in atto: le <em>milestone</em> e anche i corollari che danno al salto «una pennellata del tuo colore».",
+        "Le categorie servono solo se ti aiutano; altrimenti lasciale perdere. <em>Continuare a</em>: i comportamenti strumentali su cui vuoi garantire tenuta, non tutto ciò che fai già. <em>Smettere di</em>: non vizi, ma comportamenti che in questo periodo non sono funzionali, per risparmiare energie. <em>Cominciare a</em>: comportamenti che finora non ti servivano e ora sono potenti.",
+        "Qui vanno azioni, non intenzioni. «Dedicherò più tempo ai miei collaboratori» è un’intenzione; «il martedì metto in agenda dieci <em>one to one</em> con i miei collaboratori» è un’azione.",
+        "La prossima azione è la prima che farai da oggi, non la prima che hai già fatto: sul tuo salto, probabilmente, lavori già da tempo. L’operativa ti dà la sensazione di aver vinto un’inerzia; la simbolica ti mette a confronto con uno dei tuoi killer interni. Le due date saranno vicine a oggi, non alla data della vision."
+      ],
+      campi: function(c){
+        c.appendChild(lista("azioni.elenco", "Le azioni, in ordine sparso", { tipo: "categoria", ph: "Un’azione concreta: che cosa farai, quando, con chi.", agg: "Aggiungi un’azione" }));
+        var op = el("div", { class: "prossima" });
+        op.appendChild(campo("azioni.operativa.testo", "Prossima azione operativa", { area: true, ph: "L’azione che rompe un’inerzia." }));
+        op.appendChild(campo("azioni.operativa.data", "Data", { tipo: "date" }));
+        op.appendChild(el("p", { class: "avviso", id: "avv-operativa" }));
+        c.appendChild(op);
+        var sim = el("div", { class: "prossima" });
+        sim.appendChild(campo("azioni.simbolica.testo", "Prossima azione simbolica", { area: true, ph: "L’azione che ti mette a confronto con un killer interno." }));
+        sim.appendChild(campo("azioni.simbolica.data", "Data", { tipo: "date" }));
+        sim.appendChild(el("p", { class: "avviso", id: "avv-simbolica" }));
+        c.appendChild(sim);
+      },
+      dopo: avvisiDate
+    },
+    { num: "3", titolo: "Bisogni & desideri", chiave: "bd",
+      istr: "<ul><li>Inserisci nella rispettiva colonna i bisogni e i desideri che questo tuo salto di qualità, in qualche modo e misura, ti aiuta a realizzare.</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "I bisogni sono le necessità che il salto di qualità ti permette di soddisfare, in parte o del tutto: le tue, e magari anche quelle di altri che sono coinvolti, o dell’organizzazione.",
+        "I desideri sono i vantaggi personali che percepisci nel realizzarlo.",
+        "Riprendi quello che hai individuato nel percorso, quando hai lavorato su questi due motori di realizzazione."
+      ],
+      campi: function(c){
+        c.appendChild(lista("bisogni", "B · Bisogni", { ph: "Una necessità che il salto ti permette di soddisfare.", agg: "Aggiungi un bisogno" }));
+        c.appendChild(lista("desideri", "D · Desideri", { ph: "Un vantaggio personale che ti aspetti.", agg: "Aggiungi un desiderio" }));
+      }
+    },
+    { num: "4", titolo: "Risorse interne", chiave: "ri",
+      istr: "<ul><li>Sono le tue caratteristiche “potenti”, cioè quelle su cui sai di poter contare per questo tuo salto di qualità (le tue “pepite”).</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "Sono le pepite emerse quando hai lavorato sull’imparare dai successi. Non tutte le tue virtù: solo le caratteristiche che si accordano con i comportamenti richiesti da questo salto.",
+        "Accanto a ciascuna indica le situazioni concrete in cui ti sarà utile. Non solo «la mia umiltà», ma in quali passaggi del percorso sarà più probabile che l’umiltà ti serva: è una ricerca del miglior uso di ciò che sai di avere."
+      ],
+      campi: function(c){
+        c.appendChild(lista("risorseInterne", "Le tue pepite", { tipo: "coppia", campi: [
+          { k: "car", ph: "La caratteristica", et: "Caratteristica" },
+          { k: "quando", ph: "In quali situazioni ti sarà utile", et: "Situazioni", area: true }
+        ], agg: "Aggiungi una caratteristica" }));
+      }
+    },
+    { num: "5", titolo: "Intervenienti positivi", chiave: "int",
+      istr: "<ul><li>Immagina eventi esterni (non necessariamente probabili, ma non impossibili in assoluto) che, accadendo, faciliterebbero la realizzazione del tuo salto di qualità.</li><li>Tu non puoi fare nulla direttamente per farli capitare, ma prefigurandoli potrai cogliere anticipatamente i deboli segnali del loro potenziale presentarsi, e riuscire, quindi, ad approfittarne.</li></ul>",
+      video: [
+        "Sono il contrario degli intervenienti negativi, gli eventi che arrivano dal di fuori e ci ostacolano: non dipendono dalla tua volontà e non puoi generarli.",
+        "Perché pensarci, se non puoi farli capitare? Perché spesso il treno passa, ma quando ce ne si accorge non si è in stazione. L’attenzione è limitata e selettiva, come un radar: prefigurarli la orienta verso i segnali deboli e ti dà il tempo di approfittarne.",
+        "Succede lo stesso quando hai appena scelto un modello di automobile: il giorno dopo, in tangenziale, lo vedi ovunque. Non sono aumentate le auto: è cambiata la tua attenzione."
+      ],
+      campi: function(c){
+        c.appendChild(lista("intervenienti", "Gli eventi che ti darebbero una mano", { ph: "Un evento esterno che, se accadesse, ti aiuterebbe.", agg: "Aggiungi un evento", area: true }));
+      }
+    },
+    { num: "6", titolo: "Risorse esterne", chiave: "re",
+      istr: "<ul><li>Sono tutti gli strumenti esterni, cose che già hai o che puoi procurarti, che ti possono servire e aiutare nel fare questo tuo salto di qualità (tranne il contributo di altre persone, che metterai nella prossima categoria degli “sponsor”).</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "È tutto ciò che può aiutarti e non è una tua caratteristica personale o professionale.",
+        "Restano fuori due categorie, che hanno una casella propria: gli eventi esterni (gli intervenienti positivi) e l’aiuto delle persone (gli sponsor)."
+      ],
+      campi: function(c){
+        c.appendChild(lista("risorseEsterne", "Gli strumenti su cui puoi contare", { ph: "Uno strumento che hai o che puoi procurarti, e a che cosa ti serve.", agg: "Aggiungi una risorsa", area: true }));
+      }
+    },
+    { num: "7", titolo: "Sponsor", chiave: "sponsor",
+      istr: "<ul><li>Sono le persone da cui puoi (provare a procurarti e) ricevere aiuto per fare questo tuo salto di qualità.</li><li>Specifica anche il contributo individuale che ciascuno di loro ti potrebbe dare.</li><li>Scendi nei dettagli.</li></ul>",
+      video: [
+        "Gli sponsor non sono quelli che ti pagano: sono tutti coloro che possono aiutarti, a diverso titolo, a fare il salto. Qualsiasi aiuto che venga da una persona va qui.",
+        "Niente categorie generiche («i colleghi», «il capo», «gli amici»): nome e cognome della singola persona e l’aiuto specifico che hai già, che vuoi ottenere o che vuoi provare a procurarti da lei.",
+        "Possono essere anche persone che non fanno parte del tuo <em>fan club</em>, perfino qualcuno a cui non vorresti mai somigliare, ma che ha una caratteristica che potresti sviluppare studiandola, magari intervistandolo."
+      ],
+      campi: function(c){
+        c.appendChild(lista("sponsor", "Le persone e il loro contributo", { tipo: "coppia", campi: [
+          { k: "nome", ph: "Nome e cognome", et: "Persona" },
+          { k: "aiuto", ph: "Il contributo che può darti", et: "Contributo", area: true }
+        ], agg: "Aggiungi uno sponsor" }));
+      }
+    },
+    { num: "8", titolo: "Strategie di bypassing dei “killer”", breve: "Bypassing dei killer", chiave: "bypass",
+      istr: "<ul><li>Scrivi delle idee più o meno definite riguardo ai modi attraverso i quali potresti bypassare i tuoi “killer” interni, gli specifici sabotatori che ti potrebbero bloccare o comunque ostacolare nel fare questo tuo salto di qualità.</li></ul>",
+      video: [
+        "Qui non va l’elenco dei killer, ma le strategie per non farti bloccare: preventive, o da usare nella fase acuta, quando il killer si manifesta. Il killer serve solo per ricordarti a che cosa si riferisce la strategia.",
+        "Nel percorso hai visto tre categorie di piste di bypassing, ma qui non vanno le categorie: vanno i comportamenti concreti.",
+        "La prossima azione simbolica, spesso, è proprio un bypassing di un killer."
+      ],
+      campi: function(c){
+        c.appendChild(lista("bypassing", "I killer e le strategie per bypassarli", { tipo: "coppia", campi: [
+          { k: "killer", ph: "Il killer (facoltativo)", et: "Killer" },
+          { k: "strategie", ph: "Che cosa farai, prima o quando si manifesta", et: "Strategie", area: true }
+        ], agg: "Aggiungi una strategia" }));
+      }
+    },
+    { num: "9", titolo: "Generatività", chiave: "gen",
+      istr: "<ul><li>È la ragione profonda del perché vale davvero la pena per te fare questo salto di qualità.</li><li>È la “dimensione di senso” a cui è connesso il tuo salto di qualità.</li></ul>",
+      video: [
+        "È un perché che va al di là del perché operativo: quello che ha valore per te. Può essere anche un «per chi» vale la pena farlo.",
+        "Il salto ti chiederà energia: ci saranno momenti di fatica, e magari momenti in cui ti sembrerà che il gioco non valga più la candela. In quei momenti la dimensione di senso può fare la differenza fra mollare e insistere.",
+        "È collegata alla colonna dei desideri."
+      ],
+      campi: function(c){
+        c.appendChild(campo("generativita", "Perché per te vale davvero la pena", { area: true, righe: 5, ph: "Il senso del tuo salto di qualità, o le persone per cui vale la pena farlo." }));
+      }
+    },
+    { num: "", titolo: "Il tuo manifesto", di: "Riepilogo", riepilogo: true }
+  ];
+  var ULTIMO = PASSI.length - 1;
+
+  // ---------- campi ----------
+  function campo(path, etichetta, o){
+    o = o || {};
+    var id = "f-" + path.replace(/\./g, "-");
+    var wrap = el("div");
+    var lab = el("label", { class: "campo", for: id }, [etichetta]);
+    if (o.facolt) lab.appendChild(el("small", { text: " · facoltativo" }));
+    wrap.appendChild(lab);
+    var f;
+    if (o.area) f = el("textarea", { id: id, rows: String(o.righe || 3), placeholder: o.ph });
+    else f = el("input", { type: o.tipo || "text", id: id, placeholder: o.ph, autocomplete: "off" });
+    f.value = get(path) || "";
+    f.addEventListener("input", function(){ set(path, f.value); salva(); if (PASSI[stato.passo].dopo) PASSI[stato.passo].dopo(); });
+    wrap.appendChild(f);
+    if (o.nota) wrap.appendChild(el("p", { class: "nota", style: "margin:6px 0 0", text: o.nota }));
+    return wrap;
+  }
+
+  function lista(path, etichetta, o){
+    o = o || {};
+    var tipo = o.tipo || "semplice";
+    var box = el("div");
+    var et = el("div", { class: "campo-et" }, [etichetta]);
+    if (o.facolt) et.appendChild(el("small", { text: " · facoltativo" }));
+    box.appendChild(et);
+    var cont = el("div", { class: "lista", role: "list" });
+    box.appendChild(cont);
+
+    function nuovaVoce(){
+      if (tipo === "semplice") return "";
+      if (tipo === "categoria") return { testo: "", cat: "" };
+      var r = {}; o.campi.forEach(function(c){ r[c.k] = ""; }); return r;
+    }
+
+    function disegna(focusIdx){
+      cont.innerHTML = "";
+      var arr = get(path);
+      arr.forEach(function(v, i){
+        var campi = el("div", { class: "campi" });
+        var primo = null;
+        function input(valore, ph, area, setter, aria){
+          var f = area ? el("textarea", { rows: "2", placeholder: ph, "aria-label": aria }) : el("input", { type: "text", placeholder: ph, autocomplete: "off", "aria-label": aria });
+          f.value = valore || "";
+          f.addEventListener("input", function(){ setter(f.value); salva(); });
+          if (!area && tipo === "semplice") f.addEventListener("keydown", function(e){
+            if (e.key === "Enter"){ e.preventDefault(); arr.splice(i + 1, 0, nuovaVoce()); salva(); disegna(i + 1); }
+          });
+          return f;
+        }
+        if (tipo === "semplice"){
+          primo = input(v, o.ph, o.area, function(x){ arr[i] = x; }, etichetta + " " + (i + 1));
+          campi.appendChild(primo);
+        } else if (tipo === "categoria"){
+          var sel = el("select", { "aria-label": "Categoria dell’azione " + (i + 1) });
+          CATEGORIE.forEach(function(c){ var op = el("option", { value: c.v, text: c.t }); if (c.v === v.cat) op.selected = true; sel.appendChild(op); });
+          sel.addEventListener("change", function(){ arr[i].cat = sel.value; salva(); });
+          primo = input(v.testo, o.ph, true, function(x){ arr[i].testo = x; }, "Azione " + (i + 1));
+          campi.appendChild(sel); campi.appendChild(primo);
+        } else {
+          o.campi.forEach(function(c, j){
+            var f = input(v[c.k], c.ph, c.area, function(x){ arr[i][c.k] = x; }, c.et + " " + (i + 1));
+            if (j === 0) primo = f;
+            campi.appendChild(f);
+          });
+        }
+        var togli = el("button", { type: "button", class: "togli", "aria-label": "Togli la voce " + (i + 1), title: "Togli", text: "×", onclick: function(){
+          if (arr.length > 1) arr.splice(i, 1); else arr[0] = nuovaVoce();
+          salva(); disegna(Math.min(i, arr.length - 1));
+        }});
+        cont.appendChild(el("div", { class: "voce " + (tipo === "categoria" ? "concat" : tipo), role: "listitem" }, [campi, togli]));
+        if (focusIdx === i && primo) setTimeout(function(){ primo.focus(); }, 0);
+      });
+    }
+    disegna();
+    box.appendChild(el("button", { type: "button", class: "aggiungi", text: "+ " + (o.agg || "Aggiungi"), onclick: function(){
+      var arr = get(path); arr.push(nuovaVoce()); salva(); disegna(arr.length - 1);
+    }}));
+    return box;
+  }
+
+  function avvisiDate(){
+    var d = stato.dati, o = oggi();
+    var av = $("avv-vision");
+    if (av){
+      var t = "";
+      if (d.vision.data && d.vision.data < o) t = "La data è già passata.";
+      else if (d.vision.data && d.vision.data > piuMesi(o, 36)) t = "La data va oltre i tre anni: individua uno step up intermedio che stia entro i 36 mesi, e scrivi la vision di quello.";
+      av.textContent = t;
+    }
+    ["operativa", "simbolica"].forEach(function(k){
+      var a = $("avv-" + k); if (!a) return;
+      var x = d.azioni[k].data, t = "";
+      if (x && x < o) t = "La data è già passata: la prossima azione è la prima che farai da oggi in avanti.";
+      else if (x && d.vision.data && x > d.vision.data) t = "Questa data viene dopo quella della vision: la prossima azione dovrebbe essere vicina a oggi.";
+      a.textContent = t;
+    });
+  }
+
+  // ---------- completezza ----------
+  function verifica(){
+    var d = stato.dati, m = [];
+    function manca(p, t){ m.push({ passo: p, testo: t }); }
+    if (!pieno(d.salto)) manca(0, "il salto di qualità");
+    if (!pieno(d.vision.frase)) manca(1, "la frase della vision");
+    if (!d.vision.data) manca(1, "la data della vision");
+    if (!voci(d.vision.risultato).length) manca(1, "almeno un indicatore di risultato raggiunto");
+    if (!voci(d.azioni.elenco, "testo").length) manca(2, "almeno un’azione");
+    if (!pieno(d.azioni.operativa.testo) || !d.azioni.operativa.data) manca(2, "la prossima azione operativa, con la data");
+    if (!pieno(d.azioni.simbolica.testo) || !d.azioni.simbolica.data) manca(2, "la prossima azione simbolica, con la data");
+    if (!voci(d.bisogni).length) manca(3, "almeno un bisogno");
+    if (!voci(d.desideri).length) manca(3, "almeno un desiderio");
+    if (!voci(d.risorseInterne, "car").length) manca(4, "almeno una risorsa interna");
+    if (!voci(d.intervenienti).length) manca(5, "almeno un interveniente positivo");
+    if (!voci(d.risorseEsterne).length) manca(6, "almeno una risorsa esterna");
+    if (!voci(d.sponsor, "nome").length) manca(7, "almeno uno sponsor");
+    if (!voci(d.bypassing, "strategie").length) manca(8, "almeno una strategia di bypassing");
+    if (!pieno(d.generativita)) manca(9, "la generatività");
+    return m;
+  }
+  function passoFatto(p, m){ return !m.some(function(x){ return x.passo === p; }); }
+
+  // ---------- contenuti delle caselle (pagina e PDF) ----------
+  // paragrafo: { t: testo, b: prefisso in grassetto, h: titoletto, li: voce di elenco, m: nota }
+  function paragrafi(k){
+    var d = stato.dati, out = [];
+    function lista(arr){ voci(arr).forEach(function(x){ out.push({ t: x.trim(), li: true }); }); }
+    switch (k){
+      case "salto": if (pieno(d.salto)) out.push({ t: d.salto.trim() }); break;
+      case "vision":
+        if (pieno(d.vision.frase)) out.push({ t: d.vision.frase.trim() });
+        if (d.vision.data) out.push({ t: "Entro il " + dataIt(d.vision.data), m: true });
+        if (voci(d.vision.risultato).length){ out.push({ t: "Indicatori di risultato raggiunto", h: true }); lista(d.vision.risultato); }
+        if (voci(d.vision.progresso).length){ out.push({ t: "Indicatori di progresso", h: true }); lista(d.vision.progresso); }
+        break;
+      case "azioni":
+        var az = voci(d.azioni.elenco, "testo"), usate = az.some(function(a){ return a.cat; });
+        if (!usate){ az.forEach(function(a){ out.push({ t: a.testo.trim(), li: true }); }); break; }
+        [["continuare", "Continuare a"], ["smettere", "Smettere di"], ["cominciare", "Cominciare a"], ["", "Altre azioni"]].forEach(function(g){
+          var gr = az.filter(function(a){ return (a.cat || "") === g[0]; });
+          if (!gr.length) return;
+          out.push({ t: g[1], h: true });
+          gr.forEach(function(a){ out.push({ t: a.testo.trim(), li: true }); });
+        });
+        break;
+      case "operativa": case "simbolica":
+        var p = d.azioni[k];
+        if (pieno(p.testo)) out.push({ t: p.testo.trim() });
+        if (p.data) out.push({ t: dataIt(p.data), m: true });
+        break;
+      case "bisogni": lista(d.bisogni); break;
+      case "desideri": lista(d.desideri); break;
+      case "ri": voci(d.risorseInterne, "car").forEach(function(x){ out.push({ b: x.car.trim(), t: x.quando.trim(), li: true }); }); break;
+      case "int": lista(d.intervenienti); break;
+      case "re": lista(d.risorseEsterne); break;
+      case "sponsor": voci(d.sponsor, "nome").forEach(function(x){ out.push({ b: x.nome.trim(), t: x.aiuto.trim(), li: true }); }); break;
+      case "bypass": voci(d.bypassing, "strategie").forEach(function(x){ out.push({ b: x.killer.trim() || null, t: x.strategie.trim(), li: true }); }); break;
+      case "gen": if (pieno(d.generativita)) out.push({ t: d.generativita.trim() }); break;
+    }
+    return out;
+  }
+
+  function htmlParagrafi(par){
+    var c = el("div", { class: "cnt" });
+    if (!par.length){ c.appendChild(el("p", { class: "vuoto", text: "Da compilare" })); return c; }
+    var ul = null;
+    par.forEach(function(p){
+      var kids = [];
+      if (p.b){ kids.push(el("strong", { text: p.b + (p.t ? ": " : "") })); }
+      if (p.t) kids.push(p.t);
+      if (p.li){
+        if (!ul){ ul = el("ul"); c.appendChild(ul); }
+        ul.appendChild(el("li", null, kids));
+      } else {
+        ul = null;
+        c.appendChild(el("p", { class: p.h ? "h" : p.m ? "m" : null }, kids));
+      }
+    });
+    return c;
+  }
+
+  // ---------- lo schema ----------
+  function schema(modo){
+    var full = modo === "pieno", m = verifica();
+    function cls(base, passi){
+      var c = base;
+      if (!full && passi.indexOf(stato.passo) >= 0) c += " attivo";
+      if (passi.every(function(p){ return passoFatto(p, m); })) c += " fatto";
+      return c;
+    }
+    function vai(p){ return function(){ va(p); }; }
+    function tasti(p){ return function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); va(p); } }; }
+    function box(classe, passo, figli, aria){
+      return el("div", { class: cls("box " + classe, [passo]), role: "button", tabindex: "0", "aria-label": aria, onclick: vai(passo), onkeydown: tasti(passo) }, figli);
+    }
+    function et(t, sub){ return el("span", { class: "et" }, [t, sub ? el("span", { class: "sub", text: sub }) : null]); }
+    function n(x){ return el("span", { class: "n", text: x, "aria-hidden": "true" }); }
+
+    var ov = el("div", { class: cls("ovale", [0]), role: "button", tabindex: "0", "aria-label": "Salto di qualità", onclick: vai(0), onkeydown: tasti(0) }, [
+      el("span", { text: "Salto di qualità" }),
+      full ? htmlParagrafi(paragrafi("salto")) : null,
+      full && pieno(stato.dati.titolo) ? el("div", { class: "cnt m", text: "«" + stato.dati.titolo.trim() + "»" }) : null
+    ]);
+
+    var az = el("div", { class: cls("box az", [2]), role: "button", tabindex: "0", "aria-label": "2, Azioni", onclick: vai(2), onkeydown: tasti(2) }, [
+      et("Azioni"),
+      full ? htmlParagrafi(paragrafi("azioni")) : null,
+      el("div", { class: "prossime" }, [
+        el("div", null, [et("Prossima azione operativa", "con data"), full ? htmlParagrafi(paragrafi("operativa")) : null]),
+        el("div", null, [et("Prossima azione simbolica", "con data"), full ? htmlParagrafi(paragrafi("simbolica")) : null])
+      ]),
+      n("2")
+    ]);
+    var alto = el("div", { class: "alto" }, [
+      az,
+      box("b", 3, [et(full ? "B · Bisogni" : "B"), full ? htmlParagrafi(paragrafi("bisogni")) : null, n("3")], "3, Bisogni"),
+      box("d", 3, [et(full ? "D · Desideri" : "D"), full ? htmlParagrafi(paragrafi("desideri")) : null, full ? null : n("3")], "3, Desideri"),
+      box("vi", 1, [et("Vision", "con data e indicatori di risultato raggiunto"), full ? htmlParagrafi(paragrafi("vision")) : null, n("1")], "1, Vision")
+    ]);
+    var basso = el("div", { class: "basso" });
+    [[4, "Risorse interne", "ri"], [5, "Intervenienti positivi", "int"], [6, "Risorse esterne", "re"], [7, "Sponsor", "sponsor"], [8, "Strategie di bypassing dei “killer”", "bypass"], [9, "Generatività", "gen"]].forEach(function(b){
+      basso.appendChild(box("", b[0], [et(b[1]), full ? htmlParagrafi(paragrafi(b[2])) : null, n(String(b[0]))], b[0] + ", " + b[1]));
+    });
+    return el("div", { class: "schema" + (full ? " pieno" : "") }, [ov, alto, basso]);
+  }
+
+  function aggiornaMappa(){
+    var s = $("schema-mini");
+    var att = document.activeElement, rifocus = att && s.contains(att) ? att.getAttribute("aria-label") : null;
+    s.innerHTML = "";
+    s.appendChild(schema("mini"));
+    if (rifocus){ var b = s.querySelector('[aria-label="' + rifocus + '"]'); if (b) b.focus(); }
+    var fatti = 0, m = verifica();
+    for (var p = 0; p <= 9; p++) if (passoFatto(p, m)) fatti++;
+    $("avanz-testo").textContent = fatti + " caselle su 10 compilate";
+    $("avanz-barra").style.width = (fatti * 10) + "%";
+  }
+
+  // ---------- il passo corrente ----------
+  function va(p){
+    stato.passo = Math.max(0, Math.min(ULTIMO, p));
+    salva(); disegnaPasso();
+    var top = $("passo").getBoundingClientRect().top + window.scrollY - 12;
+    if (window.scrollY > top) window.scrollTo({ top: top, behavior: "smooth" });
+  }
+
+  function disegnaPasso(){
+    var P = PASSI[stato.passo], c = $("passo");
+    c.innerHTML = "";
+    messaggio("");
+    var testa = el("div", { class: "passo-testa" }, [
+      P.num ? el("span", { class: "cerchio", text: P.num, "aria-hidden": "true" }) : null,
+      el("div", null, [
+        el("span", { class: "di", text: P.di || ("Casella " + P.num + " di 9") }),
+        el("h2", { text: P.titolo })
+      ])
+    ]);
+    c.appendChild(testa);
+
+    if (P.riepilogo){ disegnaRiepilogo(c); }
+    else {
+      c.appendChild(el("div", { class: "istr", html: P.istr }));
+      if (P.video && P.video.length){
+        var det = el("details", { class: "video", open: "" }, [el("summary", { text: "Dal video: i consigli per compilare" })]);
+        var ul = el("ul");
+        P.video.forEach(function(v){ ul.appendChild(el("li", { html: v })); });
+        det.appendChild(ul);
+        c.appendChild(det);
+      }
+      P.campi(c);
+      if (P.dopo) P.dopo();
+    }
+
+    var nav = el("div", { class: "nav" });
+    nav.appendChild(stato.passo > 0 ? el("button", { type: "button", class: "btn vuoto-btn", text: "← Indietro", onclick: function(){ va(stato.passo - 1); } }) : el("span"));
+    nav.appendChild(el("span", { class: "conta", text: "Passo " + (stato.passo + 1) + " di " + PASSI.length }));
+    if (stato.passo < ULTIMO) nav.appendChild(el("button", { type: "button", class: "btn", text: stato.passo === ULTIMO - 1 ? "Vedi il manifesto →" : "Avanti →", onclick: function(){ va(stato.passo + 1); } }));
+    else nav.appendChild(el("span"));
+    c.appendChild(nav);
+  }
+
+  function disegnaRiepilogo(c){
+    var m = verifica();
+    if (m.length){
+      var ul = el("ul");
+      m.forEach(function(x){
+        ul.appendChild(el("li", null, [el("button", { type: "button", text: "Manca " + x.testo, onclick: function(){ va(x.passo); } })]));
+      });
+      c.appendChild(el("div", { class: "mancanze" }, [el("strong", { text: "Il manifesto non è ancora completo." }), ul,
+        el("p", { class: "nota", style: "margin:8px 0 0", text: "Puoi completarlo ora, o salvare il lavoro e riprenderlo più tardi. Il PDF si può scaricare anche incompleto." })]));
+    } else {
+      c.appendChild(el("div", { class: "ok" }, [el("strong", { text: "Il manifesto è completo." }), " Rileggilo nello schema qui sotto: per correggere una casella, toccala."]));
+    }
+    c.appendChild(schema("pieno"));
+    var az = el("div", { class: "nav", style: "justify-content:flex-start" }, [
+      el("button", { type: "button", class: "btn", text: m.length ? "Scarica il PDF (incompleto)" : "Scarica il PDF", onclick: scaricaPdf }),
+      el("button", { type: "button", class: "btn vuoto-btn", text: "Salva il lavoro (.json)", onclick: salvaJson })
+    ]);
+    c.appendChild(az);
+  }
+
+  // ---------- file JSON ----------
+  function scarica(blob, nome){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function salvaJson(){
+    var pacchetto = { app: APP, versione: VERSIONE, salvato: new Date().toISOString(), passo: stato.passo, dati: stato.dati };
+    scarica(new Blob([JSON.stringify(pacchetto, null, 2)], { type: "application/json" }), nomeFile("json"));
+    messaggio("");
+    $("stato-salv").textContent = "File salvato: " + nomeFile("json") + ". Per riprendere il lavoro, riaprilo con «Riprendi da un file».";
+  }
+  function haContenuti(){ return JSON.stringify(normalizza(stato.dati)) !== JSON.stringify(normalizza(Object.assign(vuoto(), { data: stato.dati.data }))); }
+  function apriJson(file){
+    var r = new FileReader();
+    r.onload = function(){
+      var o;
+      try { o = JSON.parse(r.result); } catch(e){ messaggio("Il file non è leggibile: non sembra un file .json valido."); return; }
+      if (!o || o.app !== APP || !o.dati){ messaggio("Il file non contiene un manifesto di pre-progetto salvato da questa pagina."); return; }
+      if (haContenuti() && !confirm("Il manifesto aperto in questa pagina verrà sostituito da quello del file. Vuoi continuare?")) return;
+      stato.dati = normalizza(o.dati);
+      stato.passo = Math.max(0, Math.min(ULTIMO, o.passo | 0));
+      salva(); disegnaPasso();
+      $("stato-salv").textContent = "Lavoro ripreso dal file " + file.name + ".";
+    };
+    r.onerror = function(){ messaggio("Non sono riuscito a leggere il file."); };
+    r.readAsText(file);
+  }
+
+  // ---------- PDF ----------
+  function pulisci(s){
+    return String(s || "").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/→/g, "->").replace(/•/g, "-").replace(/[^\x00-\xFF]/g, "");
+  }
+
+  function logoPng(cb){
+    try {
+      var sym = document.getElementById("logo");
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 112 1344 382" width="672" height="191">' + sym.innerHTML.replace(/currentColor/g, "#2C5E84") + '</svg>';
+      var img = new Image();
+      img.onload = function(){
+        var c = document.createElement("canvas"); c.width = 672; c.height = 191;
+        c.getContext("2d").drawImage(img, 0, 0, 672, 191);
+        try { cb(c.toDataURL("image/png")); } catch(e){ cb(null); }
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    } catch(e){ cb(null); }
+  }
+
+  function scaricaPdf(){
+    if (!window.jspdf || !window.jspdf.jsPDF){ messaggio("Non riesco a creare il PDF: la libreria non si è caricata. Controlla la connessione e ricarica la pagina (i dati restano)."); return; }
+    logoPng(function(logo){
+      try { creaPdf(logo); messaggio(""); }
+      catch(e){ messaggio("Si è verificato un errore nella creazione del PDF."); if (window.console) console.error(e); }
+    });
+  }
+
+  var PT = 0.3528; // mm per punto tipografico
+  var COL = { testo: [29, 43, 54], scuro: [18, 59, 87], grigio: [79, 93, 104], linea: [150, 160, 168], tenue: [226, 218, 205], corallo: [217, 132, 106], badge: [106, 130, 153], verde: [104, 147, 122], blu: [44, 94, 132] };
+
+  // impagina i paragrafi in righe per una larghezza e un corpo dati
+  function impagina(doc, par, w, size){
+    var lh = size * PT * 1.22, righe = [], alt = 0;
+    par.forEach(function(p, i){
+      var ind = p.li ? 2.6 : 0;
+      var pre = p.b ? pulisci(p.b) + (p.t ? ": " : "") : "";
+      var txt = pre + pulisci(p.t || "");
+      doc.setFont("helvetica", p.h ? "bold" : p.m ? "italic" : "normal"); doc.setFontSize(size);
+      var r = doc.splitTextToSize(txt, (w - ind) * 0.96);
+      var gap = (p.h && i > 0) ? lh * 0.45 : 0;
+      r.forEach(function(s, j){
+        righe.push({ s: s, ind: ind, li: p.li && j === 0, h: p.h, m: p.m, pre: (j === 0 && pre && s.indexOf(pre.trim()) === 0) ? pre : null, gap: j === 0 ? gap : 0 });
+        alt += lh + (j === 0 ? gap : 0);
+      });
+    });
+    return { righe: righe, alt: alt, lh: lh, size: size };
+  }
+
+  function scriviRiga(doc, r, x, y, size){
+    var col = r.h ? COL.scuro : r.m ? COL.grigio : COL.testo;
+    doc.setFontSize(size);
+    if (r.li){ doc.setFont("helvetica", "normal"); doc.setTextColor.apply(doc, COL.badge); doc.text("-", x, y); }
+    var xx = x + r.ind;
+    if (r.pre){
+      doc.setFont("helvetica", "bold"); doc.setTextColor.apply(doc, COL.scuro);
+      doc.text(r.pre, xx, y);
+      var wpre = doc.getTextWidth(r.pre);
+      doc.setFont("helvetica", "normal"); doc.setTextColor.apply(doc, col);
+      doc.text(r.s.slice(r.pre.length), xx + wpre, y);
+    } else {
+      doc.setFont("helvetica", r.h ? "bold" : r.m ? "italic" : "normal"); doc.setTextColor.apply(doc, col);
+      doc.text(r.s, xx, y);
+    }
+  }
+
+  // scrive i paragrafi in un riquadro, riducendo il corpo finché ci stanno
+  var tagliato = false;
+  function riempi(doc, par, x, y, w, h, max){
+    if (!par.length){
+      doc.setFont("helvetica", "italic"); doc.setFontSize(7.5); doc.setTextColor(170, 176, 182);
+      doc.text("da compilare", x, y + 3); return;
+    }
+    var L = null, sizes = [9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6];
+    for (var i = 0; i < sizes.length; i++){
+      if (max && sizes[i] > max) continue;
+      L = impagina(doc, par, w, sizes[i]);
+      if (L.alt <= h) break;
+    }
+    var yy = y, fine = y + h, pos = [];
+    for (var k = 0; k < L.righe.length; k++){
+      yy += L.righe[k].gap;
+      if (yy + L.lh > fine + 0.01) break;
+      pos.push(yy); yy += L.lh;
+    }
+    var n = pos.length;
+    if (n < L.righe.length){ tagliato = true; n = Math.max(0, n - 1); }
+    for (var j = 0; j < n; j++) scriviRiga(doc, L.righe[j], x, pos[j] + L.lh * 0.8, L.size);
+    if (n < L.righe.length){
+      doc.setFont("helvetica", "italic"); doc.setFontSize(Math.min(L.size, 7)); doc.setTextColor.apply(doc, COL.corallo);
+      doc.text(w < 45 ? "[segue]" : "[segue nelle pagine successive]", x, (pos.length ? pos[n] : y) + L.lh * 0.8);
+    }
+  }
+
+  function riquadro(doc, x, y, w, h, etichetta, num, sub){
+    doc.setDrawColor.apply(doc, COL.linea); doc.setLineWidth(0.35);
+    doc.rect(x, y, w, h);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(6.8); doc.setTextColor.apply(doc, COL.scuro);
+    var r = doc.splitTextToSize(pulisci(etichetta.toUpperCase()), w - (num ? 10 : 4));
+    r.forEach(function(s, i){ doc.text(s, x + 2.2, y + 4 + i * 2.9); });
+    var top = y + 4 + (r.length - 1) * 2.9;
+    if (sub){
+      doc.setFont("helvetica", "normal"); doc.setFontSize(6); doc.setTextColor.apply(doc, COL.grigio);
+      var rs = doc.splitTextToSize(pulisci(sub), w - (num ? 10 : 4));
+      rs.forEach(function(s, i){ doc.text(s, x + 2.2, top + 2.6 + i * 2.5); });
+      top += rs.length * 2.5;
+    }
+    if (num){
+      doc.setFillColor.apply(doc, COL.badge); doc.circle(x + w - 4.2, y + 4.2, 2.6, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(255, 255, 255);
+      doc.text(num, x + w - 4.2, y + 5.25, { align: "center" });
+    }
+    return top + 2.4; // dove comincia il contenuto
+  }
+
+  function creaPdf(logo){
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: "mm", format: "a4" });
+    var d = stato.dati, M = 12, W = 186;
+    tagliato = false;
+
+    // ---- pagina 1: lo schema compilato ----
+    if (logo) doc.addImage(logo, "PNG", M, 9, 26, 7.4);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor.apply(doc, COL.scuro);
+    doc.text("MANIFESTO DI PRE-PROGETTO", M + W, 13.5, { align: "right" });
+    var info = [pulisci(d.nome.trim()), d.data ? dataIt(d.data) : ""].filter(Boolean).join(" · ");
+    if (info){ doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor.apply(doc, COL.grigio); doc.text(info, M + W, 18, { align: "right" }); }
+
+    var y = 24;
+    if (pieno(d.titolo)){
+      doc.setFont("helvetica", "bolditalic"); doc.setFontSize(11.5); doc.setTextColor.apply(doc, COL.blu);
+      var rt = doc.splitTextToSize(pulisci("«" + d.titolo.trim() + "»"), W - 20);
+      rt.slice(0, 2).forEach(function(s, i){ doc.text(s, 105, y + 4 + i * 5, { align: "center" }); });
+      y += 4 + Math.min(rt.length, 2) * 5;
+    }
+
+    // ovale del salto di qualità
+    var cy = y + 15, rx = 66, ry = 14;
+    doc.setDrawColor.apply(doc, COL.linea); doc.setLineWidth(0.4); doc.ellipse(105, cy, rx, ry, "S");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(6.8); doc.setTextColor.apply(doc, COL.scuro);
+    doc.text("SALTO DI QUALITÀ", 105, cy - ry + 5.2, { align: "center" });
+    var salto = pulisci((d.salto || "").trim());
+    if (salto){
+      var sz = 11, rs;
+      for (; sz >= 6.5; sz -= 0.5){ doc.setFont("helvetica", "normal"); doc.setFontSize(sz); rs = doc.splitTextToSize(salto, rx * 1.5); if (rs.length * sz * PT * 1.2 <= ry * 1.25) break; }
+      var lhS = sz * PT * 1.2, maxR = Math.floor(ry * 1.25 / lhS), ys = cy + 2 - (Math.min(rs.length, maxR) - 1) * lhS / 2;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(sz); doc.setTextColor.apply(doc, COL.testo);
+      rs.slice(0, maxR).forEach(function(s, i){ doc.text(s + (i === maxR - 1 && rs.length > maxR ? "..." : ""), 105, ys + i * lhS, { align: "center" }); });
+      if (rs.length > maxR) tagliato = true;
+    } else {
+      doc.setFont("helvetica", "italic"); doc.setFontSize(7.5); doc.setTextColor(170, 176, 182); doc.text("da compilare", 105, cy + 2, { align: "center" });
+    }
+
+    // blocco alto: azioni | B | D | vision
+    var y0 = cy + ry + 4, hA = 282 - y0 - 3 * 40 - 2 * 3 - 3; // spazio rimasto sopra le tre righe in basso
+    var hTop = Math.max(84, hA);
+    var xA = M, wA = 60, xB = xA + wA + 2, wB = 30, xD = xB + wB + 2, wD = 30, xV = xD + wD + 2, wV = M + W - xV;
+    var hPross = Math.round(hTop * 0.28); // nello schema le prossime azioni sono la fascia bassa, circa un quarto del riquadro
+    // azioni
+    var t = riquadro(doc, xA, y0, wA, hTop, "Azioni", "2");
+    riempi(doc, paragrafi("azioni"), xA + 2.2, t, wA - 4.4, y0 + hTop - hPross - t - 1.5);
+    doc.setDrawColor.apply(doc, COL.linea); doc.line(xA, y0 + hTop - hPross, xA + wA, y0 + hTop - hPross); doc.line(xA + wA / 2, y0 + hTop - hPross, xA + wA / 2, y0 + hTop);
+    [["Prossima azione operativa", "operativa", xA], ["Prossima azione simbolica", "simbolica", xA + wA / 2]].forEach(function(p){
+      var yy = y0 + hTop - hPross;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(5.8); doc.setTextColor.apply(doc, COL.scuro);
+      var r = doc.splitTextToSize(pulisci(p[0].toUpperCase()), wA / 2 - 3.5);
+      r.forEach(function(s, i){ doc.text(s, p[2] + 1.8, yy + 3.6 + i * 2.5); });
+      var tt = yy + 3.6 + (r.length - 1) * 2.5 + 2;
+      riempi(doc, paragrafi(p[1]), p[2] + 1.8, tt, wA / 2 - 3.6, yy + hPross - tt - 1.2, 8);
+    });
+    // bisogni e desideri
+    t = riquadro(doc, xB, y0, wB, hTop, "B · Bisogni", "3");
+    riempi(doc, paragrafi("bisogni"), xB + 2.2, t, wB - 4.4, y0 + hTop - t - 1.5, 8.5);
+    t = riquadro(doc, xD, y0, wD, hTop, "D · Desideri", "3");
+    riempi(doc, paragrafi("desideri"), xD + 2.2, t, wD - 4.4, y0 + hTop - t - 1.5, 8.5);
+    // vision
+    t = riquadro(doc, xV, y0, wV, hTop, "Vision", "1", "con data e indicatori di risultato raggiunto");
+    riempi(doc, paragrafi("vision"), xV + 2.2, t, wV - 4.4, y0 + hTop - t - 1.5);
+
+    // tre righe in basso
+    var yb = y0 + hTop + 3, hB = (282 - yb - 2 * 3) / 3, wH = (W - 3) / 2;
+    [[4, "Risorse interne", "ri", 5, "Intervenienti positivi", "int"], [6, "Risorse esterne", "re", 7, "Sponsor", "sponsor"], [8, "Strategie di bypassing dei \"killer\"", "bypass", 9, "Generatività", "gen"]].forEach(function(r, i){
+      var yy = yb + i * (hB + 3);
+      var t1 = riquadro(doc, M, yy, wH, hB, r[1], String(r[0]));
+      riempi(doc, paragrafi(r[2]), M + 2.2, t1, wH - 4.4, yy + hB - t1 - 1.5);
+      var t2 = riquadro(doc, M + wH + 3, yy, wH, hB, r[4], String(r[3]));
+      riempi(doc, paragrafi(r[5]), M + wH + 3 + 2.2, t2, wH - 4.4, yy + hB - t2 - 1.5);
+    });
+
+    // ---- pagine seguenti: il manifesto per esteso ----
+    doc.addPage();
+    var yy = 18, LW = W - 8;
+    function spazio(h){ if (yy + h > 278){ doc.addPage(); yy = 18; } }
+    function titolo(s){
+      spazio(18); yy += 4;
+      doc.setDrawColor.apply(doc, COL.tenue); doc.setLineWidth(0.3); doc.line(M + 4, yy, M + 4 + LW, yy); yy += 6;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor.apply(doc, COL.corallo);
+      doc.text(pulisci(s.toUpperCase()), M + 4, yy); yy += 3;
+    }
+    function scrivi(par, size){
+      size = size || 10.5;
+      if (!par.length){ par = [{ t: "(non compilato)", m: true }]; }
+      var L = impagina(doc, par, LW, size);
+      L.righe.forEach(function(r){
+        spazio(L.lh + r.gap); yy += r.gap;
+        scriviRiga(doc, r, M + 4, yy + L.lh * 0.8, size); yy += L.lh;
+      });
+      yy += 1.5;
+    }
+    function sotto(s){ spazio(10); yy += 2; doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor.apply(doc, COL.scuro); doc.text(pulisci(s), M + 4, yy + 3.5); yy += 5.5; }
+
+    doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor.apply(doc, COL.scuro);
+    doc.text("Il manifesto per esteso", M + 4, yy + 2); yy += 6;
+    if (info){ doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor.apply(doc, COL.grigio); doc.text(info, M + 4, yy + 2); yy += 4; }
+
+    titolo("Il salto di qualità");
+    scrivi(paragrafi("salto"));
+    if (pieno(d.titolo)){ sotto("Titolo"); scrivi([{ t: "«" + d.titolo.trim() + "»" }]); }
+    titolo("1 · Vision"); scrivi(paragrafi("vision"));
+    titolo("2 · Azioni"); scrivi(paragrafi("azioni"));
+    sotto("Prossima azione operativa"); scrivi(paragrafi("operativa"));
+    sotto("Prossima azione simbolica"); scrivi(paragrafi("simbolica"));
+    titolo("3 · Bisogni e desideri");
+    sotto("Bisogni"); scrivi(paragrafi("bisogni"));
+    sotto("Desideri"); scrivi(paragrafi("desideri"));
+    titolo("4 · Risorse interne"); scrivi(paragrafi("ri"));
+    titolo("5 · Intervenienti positivi"); scrivi(paragrafi("int"));
+    titolo("6 · Risorse esterne"); scrivi(paragrafi("re"));
+    titolo("7 · Sponsor"); scrivi(paragrafi("sponsor"));
+    titolo("8 · Strategie di bypassing dei \"killer\""); scrivi(paragrafi("bypass"));
+    titolo("9 · Generatività"); scrivi(paragrafi("gen"));
+
+    // piè di pagina
+    var tot = doc.getNumberOfPages();
+    for (var p = 1; p <= tot; p++){
+      doc.setPage(p);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor.apply(doc, COL.grigio);
+      doc.text("ingegni · Manifesto di pre-progetto" + (p === 1 && tagliato ? " · alcune caselle continuano nelle pagine successive" : ""), M, 291);
+      doc.text(p + " / " + tot, M + W, 291, { align: "right" });
+    }
+    doc.save(nomeFile("pdf"));
+  }
+
+  // ---------- avvio ----------
+  carica();
+  $("salva-json").addEventListener("click", salvaJson);
+  $("apri-json").addEventListener("click", function(){ $("file-json").value = ""; $("file-json").click(); });
+  $("file-json").addEventListener("change", function(){ var f = this.files && this.files[0]; if (f) apriJson(f); });
+  $("nuovo").addEventListener("click", function(){
+    if (haContenuti() && !confirm("Vuoi cominciare un nuovo manifesto? Quello aperto verrà cancellato da questa pagina: se non l’hai salvato, salvalo prima in un file.")) return;
+    stato = { dati: vuoto(), passo: 0 }; salva(); disegnaPasso();
+    $("stato-salv").textContent = "Nuovo manifesto.";
+  });
+  if (window.matchMedia && window.matchMedia("(max-width: 920px)").matches) $("mappa").removeAttribute("open");
+  disegnaPasso();
+  aggiornaMappa();
+})();
+</script>
+</body>
+</html>

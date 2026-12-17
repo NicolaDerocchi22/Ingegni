@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheda dell'autonomia · ingegni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --blu:#2C5E84; --blu-scuro:#123B57; --verde:#68937A; --corallo:#ED9F87;
+  --carta:#FBF8F3; --carta-2:#F3EDE3; --superficie:#FFFFFF;
+  --testo:#1D2B36; --testo-2:#4F5D68; --linea:#E2DACD; --titoli:#123B57;
+  --scelta:#E8F0F6; --evid:#FBEDE7; --evid-bordo:#D9846A; --cons:#EEF3EF; --cons-bordo:#6A9078;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --blu:#8DB7D6; --blu-scuro:#D7E6F1; --carta:#111A21; --carta-2:#18232C; --superficie:#1B2731;
+    --testo:#E6ECF0; --testo-2:#A9B6C0; --linea:#2C3B47; --titoli:#E6EEF4; --scelta:#22394B;
+    --evid:#3A2A24; --evid-bordo:#F0A88F; --cons:#243029; --cons-bordo:#8CC4A1;
+  }
+}
+:root[data-theme="dark"]{
+  --blu:#8DB7D6; --blu-scuro:#D7E6F1; --carta:#111A21; --carta-2:#18232C; --superficie:#1B2731;
+  --testo:#E6ECF0; --testo-2:#A9B6C0; --linea:#2C3B47; --titoli:#E6EEF4; --scelta:#22394B;
+  --evid:#3A2A24; --evid-bordo:#F0A88F; --cons:#243029; --cons-bordo:#8CC4A1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--carta);color:var(--testo);font:400 18px/1.6 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;color:var(--titoli);line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(1.6rem,4.5vw,2.1rem);font-weight:800;letter-spacing:-.015em}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700;margin-top:22px}
+p{margin:0 0 1em}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--linea)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{color:var(--blu);display:block}
+.logo svg{height:28px;width:auto;display:block}
+.tag{font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-2)}
+main.wrap{padding-top:32px;padding-bottom:56px}
+.eyebrow{font:700 .76rem/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);display:block;margin-bottom:12px}
+.lead{color:var(--testo-2)}
+.card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r);padding:24px;margin-top:18px}
+.num{font:800 .8rem/1 Montserrat,sans-serif;color:var(--corallo);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px}
+.nota{font-size:.95rem;color:var(--testo-2)}
+label.campo{display:block;font-weight:600;margin:14px 0 6px}
+label.campo:first-of-type{margin-top:4px}
+input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:1rem;color:var(--testo);background:var(--carta);border:1.5px solid var(--linea);border-radius:10px;padding:10px 12px}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--blu)}
+.riga2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.domanda{margin-top:14px}
+.domanda label{display:block;margin-bottom:6px}
+.sezione{border-top:1px solid var(--linea);margin-top:22px;padding-top:4px}
+.sezione h3 span{font-weight:600;color:var(--testo-2);font-family:"Source Sans 3",sans-serif;font-size:.95rem}
+.voto{background:var(--carta-2);border-radius:12px;padding:16px;margin-top:22px}
+.voto .titolo{font:700 1rem Montserrat,sans-serif;color:var(--titoli);margin-bottom:10px}
+.scala{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.scala button{font:700 1.05rem Montserrat,sans-serif;padding:12px 0;border-radius:10px;border:1.5px solid var(--linea);background:var(--superficie);color:var(--testo);cursor:pointer}
+.scala button:hover{border-color:var(--blu)}
+.scala button[aria-checked="true"]{background:var(--blu);border-color:var(--blu);color:var(--carta)}
+.scala button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.ancora{font-size:.95rem;color:var(--testo-2);margin:10px 0 0;min-height:1.5em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{font:600 .9rem "Source Sans 3",sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid var(--linea);background:var(--superficie);color:var(--testo);cursor:pointer}
+.chips button[aria-checked="true"]{background:var(--scelta);border-color:var(--blu);color:var(--titoli)}
+.matrice{display:grid;grid-template-columns:24px minmax(0,340px);gap:6px;margin:8px 0 6px}
+.matrice svg{width:100%;height:auto;display:block}
+.asse-y{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font:700 .72rem Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--testo-2)}
+.asse-x{grid-column:2;max-width:340px;text-align:center;font:700 .72rem Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--testo-2)}
+.quadrante{font:800 1.25rem/1.3 Montserrat,sans-serif;color:var(--titoli);margin:14px 0 8px}
+.leve{display:grid;gap:8px;margin-top:10px}
+.leva{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:1.5px solid var(--linea);border-radius:10px;padding:10px 14px;font-size:.98rem}
+.leva .cosa{color:var(--testo-2)}
+.leva .stato{font:700 .7rem/1 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;white-space:nowrap}
+.leva.princ{background:var(--evid);border-color:var(--evid-bordo)}
+.leva.princ .stato{background:var(--evid-bordo);color:var(--superficie)}
+.leva.cons{background:var(--cons);border-color:var(--cons-bordo)}
+.leva.cons .stato{background:var(--cons-bordo);color:var(--superficie)}
+.vuoto{color:var(--testo-2);font-style:italic}
+.azioni{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
+.btn{font:700 .92rem/1 Montserrat,sans-serif;padding:15px 24px;border-radius:999px;cursor:pointer;border:2px solid var(--blu);background:var(--blu);color:var(--carta)}
+.btn.vuoto-btn{background:transparent;color:var(--blu)}
+.btn:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+.msg{font-size:.95rem;color:var(--evid-bordo);min-height:1.4em;margin-top:10px}
+footer{border-top:1px solid var(--linea);padding:20px 0 32px;font-size:.88rem;color:var(--testo-2)}
+footer .logo svg{height:20px}
+footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media (max-width:520px){
+  .card{padding:18px}
+  .riga2{grid-template-columns:1fr}
+  header.top .tag{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="112 112 1344 382"><g fill="currentColor" fill-rule="evenodd"><path d="M 147 126 C 159.148438 126 169 135.851562 169 148 C 169 160.148438 159.148438 170 147 170 C 134.851562 170 125 160.148438 125 148 C 125 135.851562 134.851562 126 147 126 "/><path d="M 126 193 L 168 193 L 168 388 L 126 388 Z M 126 193 "/><path d="M 204 387 L 204 285 C 204 228.113281 250.113281 182 307 182 C 363.886719 182 410 228.113281 410 285 L 410 387 L 369 387 L 369 285 C 369 250.757812 341.242188 223 307 223 C 272.757812 223 245 250.757812 245 285 L 245 387 Z M 204 387 "/><path d="M 482 285 C 482 320.898438 511.101562 350 547 350 C 582.898438 350 612 320.898438 612 285 C 612 249.101562 582.898438 220 547 220 C 511.101562 220 482 249.101562 482 285 M 444 285 C 444 341.886719 490.113281 388 547 388 C 603.886719 388 650 341.886719 650 285 C 650 228.113281 603.886719 182 547 182 C 490.113281 182 444 228.113281 444 285 "/><path d="M 449.769531 409 C 466.882812 463.25 524.730469 493.359375 578.980469 476.246094 C 611.023438 466.140625 636.125 441.042969 646.230469 409 L 605.128906 409 C 588.007812 440.550781 548.550781 452.25 516.996094 435.128906 C 505.945312 429.128906 496.867188 420.054688 490.871094 409 Z M 449.769531 409 "/><path d="M 722.230469 216 C 731.625 180.78125 767.792969 159.847656 803.011719 169.242188 C 825.84375 175.332031 843.679688 193.167969 849.769531 216 Z M 685.261719 249 C 676.433594 193.363281 714.378906 141.105469 770.015625 132.277344 C 825.652344 123.449219 877.914062 161.398438 886.738281 217.035156 C 888.421875 227.621094 888.421875 238.410156 886.738281 249 Z M 685.261719 249 "/><path d="M 689.828125 273 C 708.601562 326.113281 766.878906 353.953125 819.988281 335.179688 C 849.046875 324.910156 871.902344 302.054688 882.171875 273 L 841.398438 273 C 822.625 303.597656 782.597656 313.179688 752.003906 294.402344 C 743.28125 289.050781 735.949219 281.71875 730.601562 273 Z M 689.828125 273 "/><path d="M 960 280 C 960 315.898438 989.101562 345 1025 345 C 1060.898438 345 1090 315.898438 1090 280 C 1090 244.101562 1060.898438 215 1025 215 C 989.101562 215 960 244.101562 960 280 M 922 280 C 922 336.886719 968.113281 383 1025 383 C 1081.886719 383 1128 336.886719 1128 280 C 1128 223.113281 1081.886719 177 1025 177 C 968.113281 177 922 223.113281 922 280 "/><path d="M 926.769531 404 C 943.882812 458.25 1001.730469 488.359375 1055.980469 471.246094 C 1088.023438 461.140625 1113.125 436.042969 1123.230469 404 L 1082.128906 404 C 1065.007812 435.550781 1025.550781 447.25 993.996094 430.128906 C 982.945312 424.128906 973.867188 415.054688 967.871094 404 Z M 926.769531 404 "/><path d="M 1162 382 L 1162 281 C 1162 224.113281 1208.113281 178 1265 178 C 1321.886719 178 1368 224.113281 1368 281 L 1368 382 L 1327 382 L 1327 281 C 1327 246.757812 1299.242188 219 1265 219 C 1230.757812 219 1203 246.757812 1203 281 L 1203 382 Z M 1162 382 "/><path d="M 1421 124 C 1433.148438 124 1443 133.851562 1443 146 C 1443 158.148438 1433.148438 168 1421 168 C 1408.851562 168 1399 158.148438 1399 146 C 1399 133.851562 1408.851562 124 1421 124 "/><path d="M 1400 188 L 1442 188 L 1442 382 L 1400 382 Z M 1400 188 "/></g></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 1344 382" role="img" aria-label="ingegni"><use href="#logo"/></svg></span>
+    <span class="tag">Team management</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <span class="eyebrow">Assignment · Autonomia</span>
+  <h1>La scheda dell’autonomia</h1>
+  <p class="lead">L’autonomia di un collaboratore si valuta sempre rispetto a un compito, ed è fatta di due ingredienti: la <strong>capacità</strong> e la <strong>disponibilità</strong>. La disponibilità, a sua volta, dipende da tre componenti: <strong>risorse</strong>, <strong>motivazione</strong> e <strong>sicurezza</strong>.</p>
+  <p class="lead">Scegli un collaboratore e un compito, rispondi alle domande e dai un voto da 0 a 5 a ciascuno dei due ingredienti. Alla fine potrai scaricare la scheda in PDF e archiviarla, per ripetere la valutazione fra qualche tempo e vedere che cosa è cambiato.</p>
+
+  <section class="card">
+    <span class="num">1 · Il collaboratore e il compito</span>
+    <label class="campo" for="collab">Collaboratore (nome o iniziali)</label>
+    <input type="text" id="collab" data-k="collab" autocomplete="off">
+    <label class="campo" for="compito">Compito</label>
+    <textarea id="compito" data-k="compito" placeholder="Descrivilo in modo specifico: la stessa persona può essere autonoma su un compito e non su un altro."></textarea>
+    <div class="riga2">
+      <div><label class="campo" for="data">Data della valutazione</label><input type="date" id="data" data-k="data"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <span class="num">2 · Capacità</span>
+    <p class="nota">La capacità riguarda ciò che il collaboratore sa e sa fare rispetto al compito: conoscenze, esperienza, abilità.</p>
+    <div id="q-capacita"></div>
+    <div class="voto">
+      <div class="titolo" id="t-cap">Il tuo voto sulla capacità</div>
+      <div class="scala" role="radiogroup" aria-labelledby="t-cap" data-voto="capacita"></div>
+      <p class="ancora" id="a-capacita"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <span class="num">3 · Disponibilità</span>
+    <p class="nota">La disponibilità riguarda la spinta a trasformare la capacità in azione. Può mancare per tre ragioni diverse, che richiedono interventi diversi: per questo le domande sono divise in tre sezioni.</p>
+    <div id="q-disponibilita"></div>
+    <div class="voto">
+      <div class="titolo" id="t-disp">Il tuo voto complessivo sulla disponibilità</div>
+      <p class="nota" style="margin-bottom:10px">Tieni conto di tutte e tre le sezioni: anche una sola componente debole può bastare ad abbassare la disponibilità.</p>
+      <div class="scala" role="radiogroup" aria-labelledby="t-disp" data-voto="disponibilita"></div>
+      <p class="ancora" id="a-disponibilita"></p>
+      <div class="titolo" id="t-crit" style="margin-top:14px">Quale componente ti sembra più critica?</div>
+      <div class="chips" role="radiogroup" aria-labelledby="t-crit" id="critica"></div>
+    </div>
+  </section>
+
+  <section class="card" id="esito">
+    <span class="num">4 · La lettura</span>
+    <div id="esito-corpo"><p class="vuoto">Dai un voto alla capacità e alla disponibilità per vedere la lettura.</p></div>
+  </section>
+
+  <section class="card">
+    <span class="num">5 · Il prossimo passo</span>
+    <label class="campo" for="azione">Che cosa farai, concretamente, per far crescere l’autonomia su questo compito?</label>
+    <textarea id="azione" data-k="azione"></textarea>
+    <div class="riga2">
+      <div><label class="campo" for="rival">Quando rifarai la valutazione</label><input type="date" id="rival" data-k="rival"></div>
+    </div>
+  </section>
+
+  <div class="azioni">
+    <button class="btn" type="button" id="pdf">Scarica il PDF</button>
+    <button class="btn vuoto-btn" type="button" id="nuova">Nuova scheda</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <p class="nota">I dati restano su questo dispositivo: la pagina non li invia a nessuno. Per archiviare la valutazione, scarica il PDF.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 1344 382" role="img" aria-label="ingegni"><use href="#logo"/></svg></span>
+    <span>Training per lo sviluppo manageriale</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var DOMANDE = {
+    capacita: [
+      { id: "c1", t: "Ha già svolto questo compito, o compiti simili? Con quali risultati?" },
+      { id: "c2", t: "Conosce le procedure, gli strumenti e i criteri di qualità che il compito richiede?" },
+      { id: "c3", t: "Se si presentasse un imprevisto, saprebbe gestirlo senza il tuo intervento?" },
+      { id: "c4", t: "Saprebbe spiegare a un collega come si svolge il compito?" }
+    ],
+    disponibilita: [
+      { sez: "Risorse", sotto: "i mezzi per svolgere il compito", q: [
+        { id: "r1", t: "Ha il tempo necessario, tenendo conto degli altri impegni?" },
+        { id: "r2", t: "Dispone degli strumenti, delle informazioni e del supporto delle persone che servono?" },
+        { id: "r3", t: "Ha il potere o la sponsorship per ottenere la collaborazione di chi è coinvolto?" },
+        { id: "r4", t: "Se lamenta una mancanza di risorse, ti sembra una mancanza reale o un pretesto che nasconde altro?" }
+      ]},
+      { sez: "Motivazione", sotto: "le ragioni per farlo", q: [
+        { id: "m1", t: "Che valore attribuisce a questo compito? Lo considera importante, utile, interessante?" },
+        { id: "m2", t: "Che cosa ne ricava: riconoscimento, crescita, prospettive, senso di appartenenza?" },
+        { id: "m3", t: "Sa a che cosa serve il compito e come si collega agli obiettivi del gruppo?" }
+      ]},
+      { sez: "Sicurezza", sotto: "la percezione di essere all’altezza", q: [
+        { id: "s1", t: "Si sente all’altezza del compito, al di là delle competenze che possiede?" },
+        { id: "s2", t: "Il compito è coerente con l’idea che ha del proprio ruolo?" },
+        { id: "s3", t: "Come ha reagito quando ne avete parlato? Che cosa ti ha fatto pensare?" }
+      ]}
+    ]
+  };
+
+  var ANCORE = {
+    capacita: [
+      "Non ha le conoscenze né l’esperienza per svolgere il compito.",
+      "Ha qualche conoscenza di base, ma nessuna esperienza.",
+      "Riesce a svolgerlo solo con indicazioni passo per passo.",
+      "Lo svolge da solo nelle situazioni ordinarie.",
+      "Lo svolge bene, anche quando si presenta qualche imprevisto.",
+      "Lo padroneggia: sa gestire gli imprevisti e potrebbe insegnarlo."
+    ],
+    disponibilita: [
+      "Evita o rifiuta il compito.",
+      "Lo svolgerebbe solo se costretto.",
+      "Lo accetta, ma con riserve importanti.",
+      "È disponibile, con qualche riserva.",
+      "È disponibile.",
+      "È pienamente disponibile, e il compito lo cercherebbe."
+    ]
+  };
+
+  var LEVE = [
+    { id: "capacita", ingr: "Capacità", cosa: "mancanza di capacità", leva: "Formazione" },
+    { id: "Risorse", ingr: "Disponibilità", cosa: "mancanza di risorse", leva: "Risorse" },
+    { id: "Motivazione", ingr: "Disponibilità", cosa: "mancanza di motivazione", leva: "Incentivi positivi o negativi | Significato" },
+    { id: "Sicurezza", ingr: "Disponibilità", cosa: "mancanza di sicurezza", leva: "Coaching, mentoring" }
+  ];
+
+  var CRITICHE = ["Risorse", "Motivazione", "Sicurezza", "Nessuna in particolare"];
+
+  var QUADRANTI = {
+    AA: { nome: "Capace e disponibile", testo: "Sul compito che hai indicato il collaboratore è autonomo: ha le competenze e la spinta per trasformarle in azione. Il lavoro, qui, è soprattutto di manutenzione: verificare nel tempo che capacità e disponibilità restino tali, anche quando il compito o il contesto cambiano." },
+    BA: { nome: "Disponibile, ma non ancora capace", testo: "La disponibilità c’è, manca ancora la capacità. La leva principale è la formazione, in aula o sul campo. È anche la fase in cui la disponibilità va protetta: se la crescita delle competenze tarda, la spinta iniziale rischia di consumarsi." },
+    AB: { nome: "Capace, ma non disponibile", testo: "Le competenze ci sono, ma non si trasformano in azione. Prima di intervenire conviene capire quale componente pesa di più: risorse, motivazione e sicurezza richiedono leve diverse, e la leva sbagliata rischia di non produrre effetti, o di produrne di indesiderati." },
+    BB: { nome: "Né capace né disponibile", testo: "Mancano entrambi gli ingredienti: servono la formazione e un intervento sulla componente della disponibilità più critica. Conviene scegliere da quale dei due partire e procedere per gradi, magari scomponendo il compito in parti più piccole." }
+  };
+
+  var CHIAVE = "ingegni-scheda-autonomia-v1";
+  var stato = { campi: {}, capacita: null, disponibilita: null, critica: null };
+  var $ = function(id){ return document.getElementById(id); };
+
+  function salva(){ try { localStorage.setItem(CHIAVE, JSON.stringify(stato)); } catch(e){} }
+  function carica(){
+    try { var s = JSON.parse(localStorage.getItem(CHIAVE)); if (s && s.campi) stato = s; } catch(e){}
+  }
+
+  function el(tag, attrs, kids){
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else if (k.slice(0,2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(c){ n.appendChild(c); });
+    return n;
+  }
+
+  function campoDomanda(d){
+    var ta = el("textarea", { id: d.id, "data-k": d.id, rows: "2" });
+    return el("div", { class: "domanda" }, [ el("label", { for: d.id, text: d.t }), ta ]);
+  }
+
+  function costruisci(){
+    var qc = $("q-capacita");
+    DOMANDE.capacita.forEach(function(d){ qc.appendChild(campoDomanda(d)); });
+    var qd = $("q-disponibilita");
+    DOMANDE.disponibilita.forEach(function(s){
+      var box = el("div", { class: "sezione" }, [ el("h3", { html: s.sez + " <span>· " + s.sotto + "</span>" }) ]);
+      s.q.forEach(function(d){ box.appendChild(campoDomanda(d)); });
+      qd.appendChild(box);
+    });
+
+    document.querySelectorAll(".scala").forEach(function(sc){
+      var chi = sc.getAttribute("data-voto");
+      for (var v = 0; v <= 5; v++) (function(v){
+        sc.appendChild(el("button", { type: "button", role: "radio", "aria-checked": "false", "aria-label": "Voto " + v, text: String(v),
+          onclick: function(){ stato[chi] = v; aggiorna(); salva(); } }));
+      })(v);
+    });
+
+    var cr = $("critica");
+    CRITICHE.forEach(function(c){
+      cr.appendChild(el("button", { type: "button", role: "radio", "aria-checked": "false", text: c,
+        onclick: function(){ stato.critica = (stato.critica === c ? null : c); aggiorna(); salva(); } }));
+    });
+
+    document.querySelectorAll("[data-k]").forEach(function(f){
+      var k = f.getAttribute("data-k");
+      if (stato.campi[k] != null) f.value = stato.campi[k];
+      f.addEventListener("input", function(){ stato.campi[k] = f.value; salva(); });
+    });
+    if (!$("data").value){ $("data").value = oggi(); stato.campi.data = $("data").value; }
+  }
+
+  function oggi(){
+    var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  function quadrante(){
+    if (stato.capacita == null || stato.disponibilita == null) return null;
+    return (stato.capacita >= 3 ? "A" : "B") + (stato.disponibilita >= 3 ? "A" : "B");
+  }
+
+  // Leve: "principale" se il voto è basso (0-2), "da considerare" se intermedio (3-4)
+  function statoLeve(){
+    var out = {};
+    function liv(v){ return v == null ? null : v <= 2 ? "princ" : v <= 4 ? "cons" : null; }
+    out.capacita = liv(stato.capacita);
+    var ld = liv(stato.disponibilita);
+    ["Risorse", "Motivazione", "Sicurezza"].forEach(function(c){ out[c] = (ld && stato.critica === c) ? ld : null; });
+    return out;
+  }
+
+  function svgMatrice(){
+    var W = 300, H = 300, cx = W * stato.capacita / 5, cy = H - H * stato.disponibilita / 5;
+    var css = getComputedStyle(document.documentElement);
+    var linea = css.getPropertyValue("--linea"), testo2 = css.getPropertyValue("--testo-2"), blu = css.getPropertyValue("--blu"), sup = css.getPropertyValue("--superficie"), carta2 = css.getPropertyValue("--carta-2");
+    var x = (W * 2.5 / 5), y = (H - H * 2.5 / 5);
+    function t(x, y, r1, r2){ return '<text x="' + x + '" y="' + y + '" font-size="11" font-family="Montserrat,sans-serif" font-weight="700" fill="' + testo2 + '" text-anchor="middle" opacity=".75"><tspan x="' + x + '" dy="-0.2em">' + r1 + '</tspan><tspan x="' + x + '" dy="1.3em">' + r2 + '</tspan></text>'; }
+    return '<svg viewBox="-8 -8 ' + (W + 16) + ' ' + (H + 16) + '" role="img" aria-label="Posizione del collaboratore: capacità ' + stato.capacita + ', disponibilità ' + stato.disponibilita + '">' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="' + carta2 + '" stroke="' + linea + '"/>' +
+      '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + H + '" stroke="' + linea + '" stroke-width="2"/>' +
+      '<line x1="0" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="' + linea + '" stroke-width="2"/>' +
+      t(W / 4, H / 4, "DISPONIBILE,", "NON CAPACE") + t(3 * W / 4, H / 4, "CAPACE E", "DISPONIBILE") +
+      t(W / 4, 3 * H / 4, "NÉ CAPACE", "NÉ DISPONIBILE") + t(3 * W / 4, 3 * H / 4, "CAPACE, NON", "DISPONIBILE") +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="11" fill="' + blu + '" stroke="' + sup + '" stroke-width="3"/>' +
+      '</svg>';
+  }
+
+  function aggiorna(){
+    ["capacita", "disponibilita"].forEach(function(chi){
+      var sc = document.querySelector('.scala[data-voto="' + chi + '"]');
+      Array.prototype.forEach.call(sc.children, function(b, i){ b.setAttribute("aria-checked", stato[chi] === i ? "true" : "false"); });
+      $("a-" + chi).textContent = stato[chi] == null ? "" : stato[chi] + " · " + ANCORE[chi][stato[chi]];
+    });
+    Array.prototype.forEach.call($("critica").children, function(b){ b.setAttribute("aria-checked", stato.critica === b.textContent ? "true" : "false"); });
+
+    var corpo = $("esito-corpo"), q = quadrante();
+    if (!q){ corpo.innerHTML = '<p class="vuoto">Dai un voto alla capacità e alla disponibilità per vedere la lettura.</p>'; return; }
+    var Q = QUADRANTI[q], sl = statoLeve();
+    corpo.innerHTML = "";
+    corpo.appendChild(el("div", { class: "matrice" }, [
+      el("div", { class: "asse-y", text: "Disponibilità →" }),
+      el("div", { html: svgMatrice() }),
+      el("div", { class: "asse-x", text: "Capacità →" })
+    ]));
+    corpo.appendChild(el("p", { class: "nota", text: "Capacità " + stato.capacita + " su 5 · disponibilità " + stato.disponibilita + " su 5. Da 0 a 2 il voto si legge come basso, da 3 a 5 come alto." }));
+    corpo.appendChild(el("div", { class: "quadrante", text: Q.nome }));
+    corpo.appendChild(el("p", { text: Q.testo }));
+    corpo.appendChild(el("h3", { text: "Le leve per far crescere l’autonomia" }));
+    var lv = el("div", { class: "leve" });
+    LEVE.forEach(function(l){
+      var s = sl[l.id];
+      lv.appendChild(el("div", { class: "leva" + (s ? " " + s : "") }, [
+        el("div", null, [ el("strong", { text: l.leva }), el("div", { class: "cosa", text: l.ingr + " · " + l.cosa }) ]),
+        el("span", { class: "stato", text: s === "princ" ? "Leva principale" : s === "cons" ? "Da considerare" : "" })
+      ]));
+    });
+    corpo.appendChild(lv);
+    if (stato.disponibilita <= 4 && (!stato.critica || stato.critica === "Nessuna in particolare"))
+      corpo.appendChild(el("p", { class: "nota", style: "margin-top:12px", text: "Indica la componente della disponibilità più critica per vedere quale leva usare." }));
+  }
+
+  // ---------- PDF ----------
+  function pulisci(s){
+    return String(s || "").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/…/g, "...").replace(/→/g, "->").replace(/[^\x00-\xFF]/g, "");
+  }
+
+  function logoPng(cb){
+    try {
+      var sym = document.getElementById("logo");
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 112 1344 382" width="672" height="191">' + sym.innerHTML.replace(/currentColor/g, "#2C5E84") + '</svg>';
+      var img = new Image();
+      img.onload = function(){
+        var c = document.createElement("canvas"); c.width = 672; c.height = 191;
+        c.getContext("2d").drawImage(img, 0, 0, 672, 191);
+        try { cb(c.toDataURL("image/png")); } catch(e){ cb(null); }
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    } catch(e){ cb(null); }
+  }
+
+  function dataIt(iso){
+    if (!iso) return "";
+    var p = iso.split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+  }
+
+  function creaPdf(logo){
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: "mm", format: "a4" });
+    var M = 18, W = 210 - 2 * M, y = 18;
+    var BLU = [44, 94, 132], SCURO = [18, 59, 87], GRIGIO = [79, 93, 104], LINEA = [226, 218, 205], CORALLO = [217, 132, 106], VERDE = [104, 147, 122];
+    var c = stato.campi;
+
+    function spazio(h){ if (y + h > 280){ doc.addPage(); y = 18; } }
+    function testo(s, size, col, stile, ind){
+      doc.setFont("helvetica", stile || "normal"); doc.setFontSize(size); doc.setTextColor.apply(doc, col || [29, 43, 54]);
+      var righe = doc.splitTextToSize(pulisci(s), W - (ind || 0)), lh = size * 0.42;
+      righe.forEach(function(r){ spazio(lh); doc.text(r, M + (ind || 0), y + lh * 0.8); y += lh; });
+    }
+    function titolo(s){
+      spazio(16); y += 5;
+      doc.setDrawColor.apply(doc, LINEA); doc.line(M, y, M + W, y); y += 4;
+      testo(s.toUpperCase(), 10, CORALLO, "bold"); y += 1.5;
+    }
+    function qa(d){
+      testo(d.t, 10.5, SCURO, "bold");
+      var r = (c[d.id] || "").trim();
+      testo(r || "-", 10.5, r ? [29, 43, 54] : GRIGIO, r ? "normal" : "italic", 3); y += 2.5;
+    }
+    function voto(nome, v, ancora){
+      spazio(12);
+      doc.setFillColor(243, 237, 227); doc.roundedRect(M, y, W, 11, 2, 2, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor.apply(doc, SCURO);
+      doc.text(pulisci(nome + ": " + v + " su 5"), M + 4, y + 7.2);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor.apply(doc, GRIGIO);
+      doc.text(pulisci(ancora), M + W - 4, y + 7.2, { align: "right", maxWidth: W - 70 });
+      y += 15;
+    }
+
+    if (logo) doc.addImage(logo, "PNG", M, y, 30, 8.5);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor.apply(doc, GRIGIO);
+    doc.text("TEAM MANAGEMENT · ASSIGNMENT", M + W, y + 6, { align: "right" });
+    y += 18;
+    testo("La scheda dell'autonomia", 20, SCURO, "bold"); y += 3;
+    testo("Collaboratore: " + (c.collab || ""), 11.5, [29, 43, 54], "bold");
+    testo("Data della valutazione: " + dataIt(c.data), 10.5, GRIGIO); y += 2;
+    testo("Compito", 10.5, SCURO, "bold");
+    testo(c.compito || "", 10.5, [29, 43, 54], "normal", 3);
+
+    titolo("Capacità");
+    DOMANDE.capacita.forEach(qa);
+    voto("Capacità", stato.capacita, ANCORE.capacita[stato.capacita]);
+
+    titolo("Disponibilità");
+    DOMANDE.disponibilita.forEach(function(s){
+      spazio(10); testo(s.sez + " - " + s.sotto, 11, BLU, "bold"); y += 1.5;
+      s.q.forEach(qa);
+    });
+    voto("Disponibilità", stato.disponibilita, ANCORE.disponibilita[stato.disponibilita]);
+    if (stato.critica) { testo("Componente più critica: " + stato.critica, 10.5, SCURO, "bold"); y += 2; }
+
+    titolo("La lettura");
+    spazio(64);
+    var S = 56, x0 = M + 6, y0 = y, cx = x0 + S * stato.capacita / 5, cy = y0 + S - S * stato.disponibilita / 5;
+    doc.setFillColor(243, 237, 227); doc.setDrawColor.apply(doc, LINEA); doc.roundedRect(x0, y0, S, S, 2, 2, "FD");
+    doc.setLineWidth(0.6); doc.line(x0 + S / 2, y0, x0 + S / 2, y0 + S); doc.line(x0, y0 + S / 2, x0 + S, y0 + S / 2); doc.setLineWidth(0.2);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(6); doc.setTextColor(150, 158, 165);
+    [[1, 1, "DISPONIBILE,", "NON CAPACE"], [3, 1, "CAPACE E", "DISPONIBILE"], [1, 3, "NÉ CAPACE", "NÉ DISPONIBILE"], [3, 3, "CAPACE, NON", "DISPONIBILE"]].forEach(function(q){
+      doc.text(q[2], x0 + S * q[0] / 4, y0 + S * q[1] / 4 - 0.6, { align: "center" });
+      doc.text(q[3], x0 + S * q[0] / 4, y0 + S * q[1] / 4 + 2.2, { align: "center" });
+    });
+    doc.setFillColor.apply(doc, BLU); doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.8); doc.circle(cx, cy, 2.6, "FD"); doc.setLineWidth(0.2);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(6.5); doc.setTextColor.apply(doc, GRIGIO);
+    doc.text("CAPACITÀ ->", x0 + S / 2, y0 + S + 4.5, { align: "center" });
+    var ly = "DISPONIBILITÀ ->"; doc.text(ly, x0 - 2.5, y0 + S / 2 + doc.getTextWidth(ly) / 2, { angle: 90 });
+    var Q = QUADRANTI[quadrante()], tx = x0 + S + 8, tw = W - S - 8, yy = y0 + 2;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor.apply(doc, SCURO);
+    doc.splitTextToSize(pulisci(Q.nome), tw).forEach(function(r){ doc.text(r, tx, yy + 4); yy += 6; });
+    yy += 1;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(29, 43, 54);
+    doc.splitTextToSize(pulisci(Q.testo), tw).forEach(function(r){ doc.text(r, tx, yy + 3.5); yy += 4.4; });
+    y = Math.max(y0 + S + 9, yy + 3);
+
+    testo("Le leve per far crescere l'autonomia", 11, BLU, "bold"); y += 1.5;
+    var sl = statoLeve();
+    LEVE.forEach(function(l){
+      spazio(13); var s = sl[l.id];
+      if (s){ doc.setFillColor.apply(doc, s === "princ" ? [251, 237, 231] : [238, 243, 239]); doc.roundedRect(M, y, W, 11.5, 1.5, 1.5, "F"); }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor.apply(doc, SCURO);
+      doc.text(pulisci(l.leva), M + 3, y + 4.8);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor.apply(doc, GRIGIO);
+      doc.text(pulisci(l.ingr + " - " + l.cosa), M + 3, y + 9.2);
+      if (s){ doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor.apply(doc, s === "princ" ? CORALLO : VERDE); doc.text(s === "princ" ? "LEVA PRINCIPALE" : "DA CONSIDERARE", M + W - 3, y + 7, { align: "right" }); }
+      y += 13;
+    });
+
+    titolo("Il prossimo passo");
+    testo((c.azione || "").trim() || "-", 10.5, [29, 43, 54]);
+    y += 2;
+    if (c.rival) testo("Prossima valutazione: " + dataIt(c.rival), 10.5, SCURO, "bold");
+
+    var n = doc.getNumberOfPages();
+    for (var i = 1; i <= n; i++){
+      doc.setPage(i); doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor.apply(doc, GRIGIO);
+      doc.text("ingegni · Training per lo sviluppo manageriale", M, 289);
+      doc.text(i + " / " + n, M + W, 289, { align: "right" });
+    }
+    var nome = "autonomia-" + (c.collab || "collaboratore").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + (c.data || oggi()) + ".pdf";
+    doc.save(nome);
+    return nome;
+  }
+
+  $("pdf").addEventListener("click", function(){
+    var mancano = [];
+    if (!(stato.campi.collab || "").trim()) mancano.push("il collaboratore");
+    if (!(stato.campi.compito || "").trim()) mancano.push("il compito");
+    if (stato.capacita == null) mancano.push("il voto sulla capacità");
+    if (stato.disponibilita == null) mancano.push("il voto sulla disponibilità");
+    if (mancano.length){ $("msg").textContent = "Per scaricare il PDF mancano: " + mancano.join(", ") + "."; return; }
+    if (!window.jspdf){ $("msg").textContent = "Non riesco a caricare il generatore di PDF: controlla la connessione e riprova."; return; }
+    $("msg").textContent = "";
+    logoPng(function(png){ creaPdf(png); });
+  });
+
+  $("nuova").addEventListener("click", function(){
+    if (!confirm("Vuoi cancellare questa scheda e iniziarne una nuova? Se non l’hai ancora scaricata in PDF, andrà persa.")) return;
+    stato = { campi: {}, capacita: null, disponibilita: null, critica: null };
+    salva();
+    document.querySelectorAll("[data-k]").forEach(function(f){ f.value = ""; });
+    $("data").value = oggi(); stato.campi.data = $("data").value; salva();
+    $("msg").textContent = "";
+    aggiorna();
+    window.scrollTo(0, 0);
+  });
+
+  carica();
+  costruisci();
+  aggiorna();
+  window.__test = { stato: function(){ return stato; }, creaPdf: creaPdf, logoPng: logoPng };
+})();
+</script>
+</body>
+</html>
