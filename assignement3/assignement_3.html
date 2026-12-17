@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spuntino · ingegni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blu:#2C5E84;
+  --blu-scuro:#123B57;
+  --verde:#68937A;
+  --corallo:#ED9F87;
+  --terracotta:#BB8D84;
+  --carta:#FBF8F3;
+  --carta-2:#F3EDE3;
+  --superficie:#FFFFFF;
+  --testo:#1D2B36;
+  --testo-2:#4F5D68;
+  --linea:#E2DACD;
+  --titoli:var(--blu-scuro);
+  --scelta:#E8F0F6;
+  /* le quattro classi */
+  --c1:#4E7D62; --c1-bg:#E5EFE8;
+  --c2:#7FA08B; --c2-bg:#EEF3EF;
+  --c3:#D9846A; --c3-bg:#FBEDE7;
+  --c4:#B0503F; --c4-bg:#F6E3DF;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --blu:#8DB7D6; --blu-scuro:#D7E6F1; --carta:#111A21; --carta-2:#18232C; --superficie:#1B2731;
+    --testo:#E6ECF0; --testo-2:#A9B6C0; --linea:#2C3B47; --titoli:#E6EEF4; --scelta:#22394B;
+    --c1:#8CC4A1; --c1-bg:#1F3329; --c2:#B3CDBB; --c2-bg:#243029;
+    --c3:#F0A88F; --c3-bg:#3A2A24; --c4:#E98A78; --c4-bg:#3B2320;
+  }
+}
+:root[data-theme="dark"]{
+  --blu:#8DB7D6; --blu-scuro:#D7E6F1; --carta:#111A21; --carta-2:#18232C; --superficie:#1B2731;
+  --testo:#E6ECF0; --testo-2:#A9B6C0; --linea:#2C3B47; --titoli:#E6EEF4; --scelta:#22394B;
+  --c1:#8CC4A1; --c1-bg:#1F3329; --c2:#B3CDBB; --c2-bg:#243029;
+  --c3:#F0A88F; --c3-bg:#3A2A24; --c4:#E98A78; --c4-bg:#3B2320;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--carta);color:var(--testo);font:400 18px/1.6 "Source Sans 3",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;color:var(--titoli);line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(1.6rem,4.5vw,2.1rem);font-weight:800;letter-spacing:-.015em}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0 0 1em}
+header.top{border-bottom:1px solid var(--linea);background:var(--carta)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{color:var(--blu);display:block}
+.logo svg{height:28px;width:auto;display:block}
+.tag{font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-2)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+main.wrap{padding-top:32px;padding-bottom:56px}
+.eyebrow{font:700 .76rem/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);display:block;margin-bottom:12px}
+.lead{color:var(--testo-2)}
+.card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--r);padding:24px}
+.card + .card{margin-top:16px}
+.caso p:last-child{margin-bottom:0}
+.domanda{font:700 1rem Montserrat,sans-serif;color:var(--titoli);margin:28px 0 12px}
+.opzioni{display:grid;gap:10px}
+.opzione{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;width:100%;text-align:left;font:inherit;color:inherit;
+  background:var(--superficie);border:1.5px solid var(--linea);border-radius:12px;padding:14px;cursor:pointer;transition:border-color .15s,background .15s}
+.opzione:hover{border-color:var(--blu)}
+.opzione:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.opzione .lettera{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 .9rem Montserrat,sans-serif;
+  border:1.5px solid var(--linea);color:var(--testo-2)}
+.opzione[aria-checked="true"]{background:var(--scelta);border-color:var(--blu)}
+.opzione[aria-checked="true"] .lettera{background:var(--blu);border-color:var(--blu);color:var(--carta)}
+.azioni{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{font:700 .92rem/1 Montserrat,sans-serif;padding:15px 24px;border-radius:999px;cursor:pointer;border:2px solid var(--blu);background:var(--blu);color:var(--carta)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.vuoto{background:transparent;color:var(--blu)}
+.btn:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+
+/* esito */
+.esito{border-left:6px solid var(--k);background:var(--kbg)}
+.esito:focus{outline:none}
+.esito .classe{font:800 clamp(1.4rem,4vw,1.8rem)/1.2 Montserrat,sans-serif;color:var(--k);margin:4px 0 14px}
+.esito .meta{font-size:.95rem;color:var(--testo-2);margin-bottom:6px}
+.esito .tua{font-style:italic;color:var(--testo-2);margin-bottom:16px}
+.scala{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 18px}
+.scala div{border-radius:8px;padding:8px 6px;text-align:center;font:600 .74rem/1.25 Montserrat,sans-serif;color:var(--testo-2);background:var(--carta-2);border:1.5px solid transparent}
+.scala div.on{color:var(--superficie);background:var(--k);border-color:var(--k)}
+.scala span{display:block;font-size:.95rem;font-weight:800;margin-bottom:2px}
+.k1{--k:var(--c1);--kbg:var(--c1-bg)}
+.k2{--k:var(--c2);--kbg:var(--c2-bg)}
+.k3{--k:var(--c3);--kbg:var(--c3-bg)}
+.k4{--k:var(--c4);--kbg:var(--c4-bg)}
+.chip{display:inline-block;font:700 .72rem/1 Montserrat,sans-serif;letter-spacing:.04em;padding:6px 10px;border-radius:999px;background:var(--kbg);color:var(--k);border:1px solid var(--k);white-space:nowrap}
+details{border-top:1px solid var(--linea);padding:14px 0}
+details:last-child{padding-bottom:0}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary .s-txt{flex:1}
+summary::after{content:"+";font:700 1.2rem Montserrat,sans-serif;color:var(--blu)}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;color:var(--testo-2)}
+.nota{font-size:.95rem;color:var(--testo-2)}
+footer{border-top:1px solid var(--linea);padding:20px 0 32px;font-size:.88rem;color:var(--testo-2)}
+footer .logo svg{height:20px}
+footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+[hidden]{display:none !important}
+@media (max-width:520px){
+  .card{padding:18px}
+  .scala div{font-size:.66rem;padding:7px 3px}
+  header.top .tag{display:none}
+}
+@media print{
+  header.top,footer,.azioni{display:none}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="112 112 1344 382"><g fill="currentColor" fill-rule="evenodd"><path d="M 147 126 C 159.148438 126 169 135.851562 169 148 C 169 160.148438 159.148438 170 147 170 C 134.851562 170 125 160.148438 125 148 C 125 135.851562 134.851562 126 147 126 "/><path d="M 126 193 L 168 193 L 168 388 L 126 388 Z M 126 193 "/><path d="M 204 387 L 204 285 C 204 228.113281 250.113281 182 307 182 C 363.886719 182 410 228.113281 410 285 L 410 387 L 369 387 L 369 285 C 369 250.757812 341.242188 223 307 223 C 272.757812 223 245 250.757812 245 285 L 245 387 Z M 204 387 "/><path d="M 482 285 C 482 320.898438 511.101562 350 547 350 C 582.898438 350 612 320.898438 612 285 C 612 249.101562 582.898438 220 547 220 C 511.101562 220 482 249.101562 482 285 M 444 285 C 444 341.886719 490.113281 388 547 388 C 603.886719 388 650 341.886719 650 285 C 650 228.113281 603.886719 182 547 182 C 490.113281 182 444 228.113281 444 285 "/><path d="M 449.769531 409 C 466.882812 463.25 524.730469 493.359375 578.980469 476.246094 C 611.023438 466.140625 636.125 441.042969 646.230469 409 L 605.128906 409 C 588.007812 440.550781 548.550781 452.25 516.996094 435.128906 C 505.945312 429.128906 496.867188 420.054688 490.871094 409 Z M 449.769531 409 "/><path d="M 722.230469 216 C 731.625 180.78125 767.792969 159.847656 803.011719 169.242188 C 825.84375 175.332031 843.679688 193.167969 849.769531 216 Z M 685.261719 249 C 676.433594 193.363281 714.378906 141.105469 770.015625 132.277344 C 825.652344 123.449219 877.914062 161.398438 886.738281 217.035156 C 888.421875 227.621094 888.421875 238.410156 886.738281 249 Z M 685.261719 249 "/><path d="M 689.828125 273 C 708.601562 326.113281 766.878906 353.953125 819.988281 335.179688 C 849.046875 324.910156 871.902344 302.054688 882.171875 273 L 841.398438 273 C 822.625 303.597656 782.597656 313.179688 752.003906 294.402344 C 743.28125 289.050781 735.949219 281.71875 730.601562 273 Z M 689.828125 273 "/><path d="M 960 280 C 960 315.898438 989.101562 345 1025 345 C 1060.898438 345 1090 315.898438 1090 280 C 1090 244.101562 1060.898438 215 1025 215 C 989.101562 215 960 244.101562 960 280 M 922 280 C 922 336.886719 968.113281 383 1025 383 C 1081.886719 383 1128 336.886719 1128 280 C 1128 223.113281 1081.886719 177 1025 177 C 968.113281 177 922 223.113281 922 280 "/><path d="M 926.769531 404 C 943.882812 458.25 1001.730469 488.359375 1055.980469 471.246094 C 1088.023438 461.140625 1113.125 436.042969 1123.230469 404 L 1082.128906 404 C 1065.007812 435.550781 1025.550781 447.25 993.996094 430.128906 C 982.945312 424.128906 973.867188 415.054688 967.871094 404 Z M 926.769531 404 "/><path d="M 1162 382 L 1162 281 C 1162 224.113281 1208.113281 178 1265 178 C 1321.886719 178 1368 224.113281 1368 281 L 1368 382 L 1327 382 L 1327 281 C 1327 246.757812 1299.242188 219 1265 219 C 1230.757812 219 1203 246.757812 1203 281 L 1203 382 Z M 1162 382 "/><path d="M 1421 124 C 1433.148438 124 1443 133.851562 1443 146 C 1443 158.148438 1433.148438 168 1421 168 C 1408.851562 168 1399 158.148438 1399 146 C 1399 133.851562 1408.851562 124 1421 124 "/><path d="M 1400 188 L 1442 188 L 1442 382 L 1400 382 Z M 1400 188 "/></g></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <span class="logo" aria-label="ingegni"><svg viewBox="0 0 1344 382" role="img" aria-label="ingegni"><use href="#logo"/></svg></span>
+    <span class="tag">Team management</span>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+
+  <section id="domanda">
+    <span class="eyebrow">Spuntino · Leadership situazionale · Situazione 1</span>
+    <h1>Il rendimento che cala</h1>
+    <p class="lead">Leggi la situazione e scegli il comportamento che adotteresti. Riceverai subito una valutazione della tua risposta, con le ragioni che la motivano.</p>
+
+    <div class="card caso">
+      <p>I tuoi collaboratori non hanno corrisposto adeguatamente al tuo atteggiamento di disponibilità e al tuo interessamento. Il loro rendimento sta diminuendo. Si verificano spesso errori nella compilazione dei report e, alle tue richieste di spiegazioni, ricevi solo giustificazioni, alibi e risposte incomplete.</p>
+      <p>Questo calo di rendimento, naturalmente, ti preoccupa molto, anche perché verrà certamente notato anche dai tuoi manager.</p>
+    </div>
+
+    <p class="domanda" id="dom-label">Tu, in questa situazione:</p>
+    <div class="opzioni" role="radiogroup" aria-labelledby="dom-label" id="opzioni"></div>
+
+    <div class="azioni">
+      <button class="btn" type="button" id="conferma" disabled>Vedi la valutazione</button>
+    </div>
+  </section>
+
+  <section id="risultato" hidden>
+    <span class="eyebrow">Spuntino · Leadership situazionale · Situazione 1</span>
+    <h1>La tua risposta</h1>
+
+    <div class="card esito" id="esito">
+      <div class="meta" id="esito-meta"></div>
+      <div class="classe" id="esito-classe"></div>
+      <div class="scala" id="scala" aria-hidden="true"></div>
+      <p class="tua" id="esito-tua"></p>
+      <p id="esito-feedback"></p>
+    </div>
+
+    <div class="card">
+      <h2>La lettura della situazione</h2>
+      <p>Il gruppo ha ricevuto disponibilità e attenzione e ha risposto con un calo del rendimento: errori nei report, giustificazioni, risposte incomplete. È il segnale che l’autonomia che gli hai riconosciuto era, in qualche modo, sopravvalutata: in questo momento il gruppo non è in grado (o non è disposto, che ai fini del risultato è lo stesso) di reggere il margine di libertà che gli hai lasciato.</p>
+      <p style="margin-bottom:0">Ne consegue che serve risalire la scala dei comportamenti, dalla partecipazione verso la direttività: meno spazio alla discussione, più chiarezza su attività, modalità e controlli.</p>
+    </div>
+
+    <div class="card">
+      <h2>Le altre risposte</h2>
+      <div id="altre"></div>
+    </div>
+
+    <p class="nota" style="margin-top:20px">La valutazione misura l’appropriatezza del comportamento rispetto al grado di autonomia che il gruppo dimostra in questa situazione, secondo il modello situazionale di Hersey e Blanchard rielaborato e rivisto per ingegni. Non esiste un comportamento migliore in assoluto: lo stesso comportamento, in un’altra situazione, potrebbe ricevere la valutazione opposta.</p>
+
+    <div class="azioni">
+      <button class="btn vuoto" type="button" id="rifai">Rifai il test</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="logo"><svg viewBox="0 0 1344 382" role="img" aria-label="ingegni"><use href="#logo"/></svg></span>
+    <span>Training per lo sviluppo manageriale</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var CLASSI = [
+    { id: 1, nome: "Appropriata", punti: "+2" },
+    { id: 2, nome: "Abbastanza appropriata", punti: "+1" },
+    { id: 3, nome: "Abbastanza inappropriata", punti: "−1" },
+    { id: 4, nome: "Inappropriata", punti: "−2" }
+  ];
+
+  // Alternative nell'ordine originale del questionario; classe: 1 = appropriata ... 4 = inappropriata
+  var ALT = [
+    { l: "a", stile: "Guida", classe: 1,
+      testo: "Imponi il rispetto di procedure uniformi e la necessità di realizzare i compiti assegnati nelle modalità da te ritenute più adeguate.",
+      feedback: "Hai scelto il comportamento più direttivo, ed è quello che la situazione richiede. Il gruppo ha già avuto spazio e attenzione, e non li ha saputi usare: ristabilire procedure, modalità e controlli significa riportare il lavoro su binari certi e fermare il calo prima che diventi visibile ai piani alti. Non si tratta di una punizione, ma di una misura proporzionata a un’autonomia che, oggi, non c’è. Il punto delicato sta nel come: una guida chiara, che entra nel merito senza creare risentimenti e che resta temporanea, pronta ad allentarsi quando i risultati tornano." },
+    { l: "b", stile: "Coinvolgimento", classe: 3,
+      testo: "Ti rendi disponibile per una discussione aperta sul calo di performance che hai rilevato, per trovare una soluzione comune.",
+      feedback: "Hai scelto di aprire una discussione per trovare insieme una soluzione: è, in sostanza, lo stesso atteggiamento che il gruppo ha già ricevuto, e a cui ha risposto con un calo del rendimento. Una discussione aperta crea, inoltre, l’aspettativa di poter incidere sulla decisione, e offre uno spazio ulteriore ad alibi e risposte incomplete. Il rischio è che il gruppo veda in te un team manager che non ha il coraggio di forzare i rapporti per portare a termine il compito. Il coinvolgimento tornerà utile più avanti, quando il gruppo avrà dimostrato di saper reggere il margine di autonomia che gli viene lasciato." },
+    { l: "c", stile: "Persuasione", classe: 2,
+      testo: "Parli con i collaboratori per capire il loro punto di vista e poi ribadisci gli obiettivi al gruppo, persuadendo i membri del team a ritrovare il rendimento perduto.",
+      feedback: "Hai scelto un comportamento che riporta l’attenzione sugli obiettivi, e in questo va nella direzione giusta. Ascoltare il punto di vista dei collaboratori, però, significa offrire ancora una volta quella disponibilità a cui il gruppo non ha corrisposto, con il rischio di raccogliere altre giustificazioni. La persuasione funziona quando le persone hanno bisogno di capire le ragioni di una scelta; qui, prima ancora, serve ristabilire come si lavora. È un passo utile, quindi, ma probabilmente il secondo: da fare dopo aver ripreso in mano le modalità di lavoro, non al loro posto." },
+    { l: "d", stile: "Delega", classe: 4,
+      testo: "Fai attenzione a non intervenire, visto che il gruppo dovrebbe, a questo punto, avere un’autonomia sufficiente per risolvere da solo questo tipo di problemi.",
+      feedback: "Hai scelto di non intervenire, presumendo che il gruppo sappia risolvere da solo il problema. I fatti, però, dicono il contrario: errori, giustificazioni e rendimento in calo sono il segnale di un’autonomia che oggi manca. Lasciare fare, in queste condizioni, assomiglia più all’abbandono che alla fiducia: il gruppo resta senza direzione proprio quando ne avrebbe più bisogno. È probabile che il team ti percepisca come assente, e che il calo prosegua fino a diventare evidente anche ai tuoi manager." }
+  ];
+
+  var scelta = null;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function el(tag, attrs, kids){
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function(k){
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else if (k.slice(0,2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(c){ n.appendChild(c); });
+    return n;
+  }
+
+  function seleziona(i){
+    scelta = i;
+    Array.prototype.forEach.call($("opzioni").children, function(b, j){
+      b.setAttribute("aria-checked", j === i ? "true" : "false");
+      b.tabIndex = j === i ? 0 : -1;
+    });
+    $("conferma").disabled = false;
+  }
+
+  function renderOpzioni(){
+    var box = $("opzioni");
+    box.innerHTML = "";
+    ALT.forEach(function(a, i){
+      box.appendChild(el("button", {
+        type: "button", class: "opzione", role: "radio", "aria-checked": "false", tabindex: i === 0 ? "0" : "-1",
+        onclick: function(){ seleziona(i); },
+        onkeydown: function(e){
+          var k = e.key, n = null;
+          if (k === "ArrowDown" || k === "ArrowRight") n = (i + 1) % ALT.length;
+          if (k === "ArrowUp" || k === "ArrowLeft") n = (i - 1 + ALT.length) % ALT.length;
+          if (n !== null){ e.preventDefault(); seleziona(n); box.children[n].focus(); }
+        }
+      }, [ el("span", { class: "lettera", text: a.l.toUpperCase() }), el("span", { text: a.testo }) ]));
+    });
+  }
+
+  function mostraRisultato(){
+    var a = ALT[scelta], c = CLASSI[a.classe - 1];
+    var esito = $("esito");
+    esito.className = "card esito k" + c.id;
+    $("esito-meta").textContent = "Risposta " + a.l.toUpperCase() + " · comportamento: " + a.stile + " · punteggio " + c.punti;
+    $("esito-classe").textContent = c.nome;
+    $("esito-tua").textContent = "«" + a.testo + "»";
+    $("esito-feedback").textContent = a.feedback;
+
+    var scala = $("scala");
+    scala.innerHTML = "";
+    CLASSI.forEach(function(k){
+      scala.appendChild(el("div", { class: k.id === c.id ? "on" : "" }, [ el("span", { text: k.punti }), document.createTextNode(k.nome) ]));
+    });
+
+    var altre = $("altre");
+    altre.innerHTML = "";
+    ALT.slice().sort(function(x, y){ return x.classe - y.classe; }).forEach(function(x){
+      if (x === a) return;
+      var k = CLASSI[x.classe - 1];
+      altre.appendChild(el("details", null, [
+        el("summary", null, [
+          el("span", { class: "s-txt", text: x.l.toUpperCase() + " · " + x.stile }),
+          el("span", { class: "chip k" + k.id, text: k.nome })
+        ]),
+        el("p", { text: "«" + x.testo + "»" }),
+        el("p", { text: x.feedback })
+      ]));
+    });
+
+    $("domanda").hidden = true;
+    $("risultato").hidden = false;
+    window.scrollTo(0, 0);
+    $("esito").focus && $("esito").setAttribute("tabindex", "-1");
+    $("esito").focus();
+  }
+
+  $("conferma").addEventListener("click", function(){ if (scelta !== null) mostraRisultato(); });
+  $("rifai").addEventListener("click", function(){
+    scelta = null;
+    renderOpzioni();
+    $("conferma").disabled = true;
+    $("risultato").hidden = true;
+    $("domanda").hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  renderOpzioni();
+})();
+</script>
+</body>
+</html>
